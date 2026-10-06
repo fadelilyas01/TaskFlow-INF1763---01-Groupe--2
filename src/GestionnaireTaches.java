@@ -1,0 +1,115 @@
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Gère la collection des tâches de l'application : création, recherche et gestion.
+ */
+public class GestionnaireTaches {
+
+    private final List<Tache> taches = new ArrayList<>();
+    private int prochainId = 1;
+
+    public GestionnaireTaches() {
+    }
+
+    /**
+     * Ajoute une nouvelle tâche avec seulement un titre.
+     *
+     * @param titre le titre de la tâche (non vide).
+     * @return la tâche créée.
+     * @throws IllegalArgumentException si le titre est vide ou invalide.
+     */
+    public Tache ajouterTache(String titre) {
+        return ajouterTache(titre, Tache.Priorite.NORMALE, null);
+    }
+
+    /**
+     * Ajoute une nouvelle tâche avec titre et échéance.
+     *
+     * @param titre    le titre de la tâche (non vide).
+     * @param echeance l'échéance de la tâche (ou null).
+     * @return la tâche créée.
+     * @throws IllegalArgumentException si le titre est vide ou invalide.
+     */
+    public Tache ajouterTache(String titre, LocalDate echeance) {
+        return ajouterTache(titre, Tache.Priorite.NORMALE, echeance);
+    }
+
+    /**
+     * Ajoute une nouvelle tâche avec titre, priorité et échéance.
+     *
+     * @param titre    le titre de la tâche (non vide).
+     * @param priorite la priorité de la tâche.
+     * @param echeance l'échéance de la tâche (ou null).
+     * @return la tâche créée.
+     * @throws IllegalArgumentException si le titre est vide ou invalide.
+     */
+    public Tache ajouterTache(String titre, Tache.Priorite priorite, LocalDate echeance) {
+        if (titre == null || titre.trim().isEmpty()) {
+            throw new IllegalArgumentException("Le titre ne peut pas être vide.");
+        }
+        Tache tache = new Tache(prochainId, titre.trim(), priorite, echeance);
+        taches.add(tache);
+        prochainId++;
+        return tache;
+    }
+
+    /**
+     * Ajoute une tâche déjà existante (notamment lors du rechargement de données).
+     * Met à jour le compteur d'identifiant si nécessaire pour assurer l'unicité des futurs IDs.
+     *
+     * @param tache la tâche à ajouter.
+     */
+    public void ajouterTacheExistante(Tache tache) {
+        if (tache == null) {
+            throw new IllegalArgumentException("La tâche ne peut pas être nulle.");
+        }
+        taches.add(tache);
+        if (tache.getId() >= prochainId) {
+            prochainId = tache.getId() + 1;
+        }
+    }
+
+    /**
+     * Recherche une tâche par son identifiant unique.
+     *
+     * @param id identifiant recherché.
+     * @return la tâche si trouvée, sinon null.
+     */
+    public Tache trouverTacheParId(int id) {
+        for (Tache t : taches) {
+            if (t.getId() == id) {
+                return t;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Retourne une vue non modifiable de la liste des tâches.
+     *
+     * @return liste des tâches.
+     */
+    public List<Tache> getTaches() {
+        return Collections.unmodifiableList(new ArrayList<>(taches));
+    }
+
+    public int getProchainId() {
+        return prochainId;
+    }
+
+    public void setProchainId(int prochainId) {
+        this.prochainId = prochainId;
+    }
+
+    /**
+     * Vide la liste des tâches et réinitialise le compteur.
+     */
+    public void vider() {
+        taches.clear();
+        prochainId = 1;
+    }
+}
