@@ -1,0 +1,109 @@
+# Dossier de Vérification et d'Assurance Qualité - TaskFlow
+
+## 1. Objectif du Document
+Ce document présente le protocole de vérification du projet TaskFlow. Il détaille la validation des critères d'acceptation pour chaque User Story, les résultats des tests effectués, ainsi que la grille de revue de code pour évaluer les contributions des membres de l'équipe.
+
+---
+
+## 2. Vérification des Issues Réalisées (Ilyas Fadel - `fadelilyas01`)
+
+### 2.1 Issue #7 (US-07) : Retirer l'échéance d'une tâche
+- **Branche** : `feature/us-07-retirer-echeance` (PR #14 - Fusionnée)
+- **Critères d'acceptation** :
+  1. Pour une tâche existante possédant une date limite, l'utilisateur peut supprimer l'échéance ; la tâche repasse à l'état sans échéance et une confirmation est affichée.
+  2. Si l'identifiant est introuvable, l'application avertit l'utilisateur sans impacter les autres éléments de la liste.
+- **Scénarios de test et résultats** :
+  * *Test 1 (Nominal)* : Tâche avec échéance `2026-12-31`. Appel de `retirerEcheance(id)` -> `getEcheance()` retourne `null`, les autres attributs (titre, statut, priorité) sont inchangés. -> **RÉSULTAT : SUCCÈS**.
+  * *Test 2 (ID introuvable)* : Appel de `retirerEcheance(999)` -> Retourne `false`, aucun élément de la collection n'est modifié ou supprimé. -> **RÉSULTAT : SUCCÈS**.
+  * *Test 3 (Interaction console)* : Saisie de l'ID via `retirerEcheanceInteractive()` -> Message de confirmation `"Succès : L'échéance de la tâche #X a été retirée avec succès."`. -> **RÉSULTAT : SUCCÈS**.
+  * *Test 4 (Annulation)* : Saisie du mot `"annuler"` -> Opération interrompue sans modification. -> **RÉSULTAT : SUCCÈS**.
+
+---
+
+### 2.2 Issue #8 (US-08) : Sauvegarde explicite des données dans un fichier local
+- **Branche** : `feature/us-08-sauvegarde-locale` (PR #15 - Fusionnée)
+- **Critères d'acceptation** :
+  1. Lors du déclenchement de la commande de sauvegarde, toutes les informations des tâches (identifiant, titre, priorité, échéance, statut) sont écrites dans un fichier local désigné et un message confirme la réussite.
+  2. Les identifiants primaires attribués restent strictement identiques dans le fichier de persistance.
+- **Scénarios de test et résultats** :
+  * *Test 1 (Structure du fichier)* : Vérification de la présence de l'en-tête standard `id,titre,priorite,echeance,statut`. -> **RÉSULTAT : SUCCÈS**.
+  * *Test 2 (Intégrité des données)* : Tâche avec ID=1, ID=2, ID=3 sauvegardées -> Les IDs dans le fichier CSV correspondent exactement (`1,Premiere tache,...`, `2,...`, `3,...`). -> **RÉSULTAT : SUCCÈS**.
+  * *Test 3 (Robustesse CSV RFC 4180)* : Tâche avec titre contenant une virgule (`"Tache avec date, et virgule"`) -> Titre correctement entouré de guillemets et échappé. -> **RÉSULTAT : SUCCÈS**.
+  * *Test 4 (Confirmation utilisateur)* : Appel de `sauvegarderInteractive()` -> Affiche `"Sauvegarde réussie : X tâche(s) enregistrée(s) avec succès dans data/taches.csv."`. -> **RÉSULTAT : SUCCÈS**.
+
+---
+
+### 2.3 Issue #11 (US-11) : Détection et gestion d'un fichier corrompu ou illisible
+- **Branche** : `feature/us-11-detection-fichier-corrompu` (PR #16 - Fusionnée)
+- **Critères d'acceptation** :
+  1. Si le fichier de données existe mais est mal formé ou illisible, l'application affiche un message clair et interrompt son démarrage.
+  2. Le fichier source endommagé n'est ni écrasé, ni vidé, ni altéré lors de cette tentative infructueuse.
+- **Scénarios de test et résultats** :
+  * *Test 1 (Date impossible)* : Test avec `data/fichier_invalide.csv` contenant la date `2026-02-30` -> Levée de `FichierCorrompuException: Ligne 3 corrompue : échéance invalide '2026-02-30'`. -> **RÉSULTAT : SUCCÈS**.
+  * *Test 2 (Non-altération du fichier)* : Comparaison des octets de `data/fichier_invalide.csv` avant et après la tentative de chargement -> Fichier source 100% identique (aucune écriture effectuée). -> **RÉSULTAT : SUCCÈS**.
+  * *Test 3 (Arrêt de sécurité au démarrage)* : Dans `Main.java`, capture de l'exception et arrêt immédiat du programme avec affichage des causes de corruption. -> **RÉSULTAT : SUCCÈS**.
+  * *Test 4 (Absence de fichier)* : Chargement alors que le fichier n'existe pas -> Démarre sans erreur avec une liste vide (conforme US-09). -> **RÉSULTAT : SUCCÈS**.
+
+---
+
+## 3. Revue et Vérification du Travail des Autres Membres
+
+### 3.1 Analyse de la contribution initiale de Souleymane (`TSouleymane`) - PR #13
+* **Objet** : PR #13 intitulée `feat(taches): ajout de tache avec titre et echeance (US-1, US-3)`.
+* **Constat de revue** :
+  * **Points positifs** : Le code proposé implémentait correctement la logique d'instanciation de `Tache` et la validation de format de date strict via `uuuu-MM-dd`.
+  * **Motif du rejet (fermeture sans merge)** : La PR regroupait deux User Stories distinctes (US-01 et US-03) dans une seule proposition générale. Cela enfreint le principe de traçabilité unitaire exigé pour le projet. De plus, elle intégrait des éléments touchant à la priorité sans laisser Djela traiter son issue US-02.
+  * **Action requise de Souleymane** :
+    1. Créer une branche `feature/us-01-ajout-titre` ne traitant que l'US-01 (création avec titre seul, validation non-vide).
+    2. Ouvrir une PR dédiée à l'US-01.
+    3. Une fois US-01 validée et fusionnée, créer `feature/us-03-ajout-echeance` pour ajouter la saisie de l'échéance optionnelle.
+
+---
+
+### 3.2 Grille de Vérification pour les Pull Requests à Venir
+
+Chaque membre de l'équipe devra faire valider sa PR selon la grille ci-dessous avant toute fusion sur `main` :
+
+#### US-01 : Titre seul (`TSouleymane`)
+- [ ] Le titre ne peut pas être null, vide ou composé uniquement d'espaces.
+- [ ] Message d'erreur clair et possibilité de réesayer ou annuler (`annuler`).
+- [ ] La tâche reçoit un identifiant unique auto-incrémenté.
+- [ ] La priorité par défaut est `NORMALE`, l'échéance est `null`, le statut est `A_FAIRE`.
+
+#### US-02 : Priorité à l'ajout (`Djela7`)
+- [ ] L'utilisateur peut saisir `1`, `2`, `3` ou `Basse`, `Normale`, `Élevée` (insensible à la casse).
+- [ ] Une touche Entrée sans saisie sélectionne automatiquement `NORMALE`.
+- [ ] Une valeur inconnue (ex: "5", "Urgent") est refusée avec un message d'erreur et une invite à recommencer.
+
+#### US-03 : Échéance à l'ajout (`TSouleymane`)
+- [ ] Le format strict attendu est `AAAA-MM-JJ` (ex. `2026-11-15`).
+- [ ] Les dates passées sont acceptées.
+- [ ] Les dates impossibles (ex. `2026-02-30`) sont rejetées avec message explicite.
+- [ ] Une touche Entrée sans saisie laisse la tâche sans échéance (`null`).
+
+#### US-04 : Marquer comme terminée (`Djela7`)
+- [ ] Si l'ID existe et que le statut est `A_FAIRE` ou `EN_COURS`, le statut passe à `TERMINEE`.
+- [ ] Si la tâche est déjà `TERMINEE`, affichage d'un message informatif sans altérer la tâche.
+- [ ] Si l'ID n'existe pas, message d'erreur explicite.
+
+#### US-05 : Modifier la priorité (`ygseven`)
+- [ ] Modification effective pour un ID existant vers `BASSE`, `NORMALE` ou `ELEVEE`.
+- [ ] Rejet des priorités invalides sans altérer la priorité existante.
+- [ ] Avertissement clair si l'ID est inconnu.
+
+#### US-06 : Attribuer ou modifier l'échéance (`ygseven`)
+- [ ] Mise à jour effective avec une date valide au format `AAAA-MM-JJ`.
+- [ ] Rejet des dates invalides avec conservation de l'ancienne échéance.
+- [ ] Avertissement clair si l'ID est inconnu.
+
+#### US-09 : Rechargement automatique (`serignefalloud079`)
+- [ ] Au démarrage de l'application, les tâches du fichier `data/taches.csv` sont rechargées dans le gestionnaire.
+- [ ] Si le fichier n'existe pas encore, démarrage silencieux avec 0 tâche sans lever d'exception.
+
+#### US-10 : Continuité des identifiants (`serignefalloud079`)
+- [ ] Après rechargement de tâches existantes (ex. IDs 1, 2, 5), la prochaine tâche créée reçoit l'ID 6 (strictement supérieur au max existant).
+- [ ] Aucun conflit ou écrasement d'identifiant possible lors de cycles successifs de redémarrage.
+
+#### US-12 : Signalement des échecs d'écriture (`Djela7`, `TSouleymane`)
+- [ ] Si l'écriture sur le disque échoue (droits d'accès restreints, support protégé, chemin erroné), avertir explicitement l'utilisateur.
+- [ ] Aucun message de succès ne doit être affiché si l'opération a échoué.
