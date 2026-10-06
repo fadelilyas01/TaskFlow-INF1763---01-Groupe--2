@@ -1,0 +1,4 @@
+id,titre,priorite,echeance,statut
+1,Première tâche valide,NORMALE,2026-11-01,A_FAIRE
+2,Tâche avec date impossible,ELEVEE,2026-02-30,A_FAIRE
+3,Tâche avec priorité inconnue,SUPER_URGENT,,A_FAIRE
