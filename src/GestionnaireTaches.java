@@ -123,6 +123,19 @@ public class GestionnaireTaches {
     }
 
     /**
+     * Sauvegarde explicitement l'ensemble des tâches dans un fichier local via le gestionnaire de fichier (US-08).
+     *
+     * @param gestionnaireFichier le gestionnaire de fichier responsable de l'écriture.
+     * @throws java.io.IOException en cas d'erreur lors de l'écriture.
+     */
+    public void sauvegarder(GestionnaireFichier gestionnaireFichier) throws java.io.IOException {
+        if (gestionnaireFichier == null) {
+            throw new IllegalArgumentException("Le gestionnaire de fichier ne peut pas être nul.");
+        }
+        gestionnaireFichier.sauvegarderTaches(this.taches);
+    }
+
+    /**
      * Vide la liste des tâches et réinitialise le compteur.
      */
     public void vider() {
