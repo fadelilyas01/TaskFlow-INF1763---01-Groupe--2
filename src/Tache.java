@@ -147,6 +147,13 @@ public class Tache {
         this.echeance = echeance;
     }
 
+    /**
+     * Supprime l'échéance de la tâche (repasse à l'état sans échéance) (US-07).
+     */
+    public void retirerEcheance() {
+        this.echeance = null;
+    }
+
     public Statut getStatut() {
         return statut;
     }

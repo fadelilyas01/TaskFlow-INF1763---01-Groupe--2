@@ -89,6 +89,23 @@ public class GestionnaireTaches {
     }
 
     /**
+     * Retire l'échéance d'une tâche existante identifiée par son identifiant (US-07).
+     * Si la tâche existe, son échéance est supprimée et la méthode retourne true.
+     * Si l'identifiant est introuvable, la méthode retourne false sans impacter les autres éléments.
+     *
+     * @param id identifiant de la tâche.
+     * @return true si l'échéance a été retirée avec succès, false si la tâche est introuvable.
+     */
+    public boolean retirerEcheance(int id) {
+        Tache tache = trouverTacheParId(id);
+        if (tache == null) {
+            return false;
+        }
+        tache.retirerEcheance();
+        return true;
+    }
+
+    /**
      * Retourne une vue non modifiable de la liste des tâches.
      *
      * @return liste des tâches.
