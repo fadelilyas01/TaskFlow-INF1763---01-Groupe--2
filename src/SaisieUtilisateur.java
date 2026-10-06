@@ -63,4 +63,24 @@ public class SaisieUtilisateur {
             return false;
         }
     }
+
+    /**
+     * Déroule la commande explicite de sauvegarde des données (US-08).
+     *
+     * @param gestionnaireTaches  le gestionnaire contenant les tâches.
+     * @param gestionnaireFichier le gestionnaire de fichier effectuant la persistance.
+     * @return true si la sauvegarde a réussi, false sinon.
+     */
+    public boolean sauvegarderInteractive(GestionnaireTaches gestionnaireTaches, GestionnaireFichier gestionnaireFichier) {
+        try {
+            int nbTaches = gestionnaireTaches.getTaches().size();
+            gestionnaireTaches.sauvegarder(gestionnaireFichier);
+            System.out.println("Sauvegarde réussie : " + nbTaches + " tâche(s) enregistrée(s) avec succès dans "
+                    + gestionnaireFichier.getCheminFichier() + ".");
+            return true;
+        } catch (java.io.IOException e) {
+            System.out.println("Erreur lors de la sauvegarde : " + e.getMessage());
+            return false;
+        }
+    }
 }
