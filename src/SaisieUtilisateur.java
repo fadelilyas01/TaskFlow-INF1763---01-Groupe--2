@@ -24,6 +24,35 @@ public class SaisieUtilisateur {
     }
 
     /**
+     * Permet à l'utilisateur d'ajouter une nouvelle tâche en ne saisissant qu'un titre (US-01).
+     * Le titre est redemandé tant qu'il est vide ou composé uniquement d'espaces ;
+     * l'utilisateur peut taper "annuler" à tout moment pour abandonner l'ajout sans créer de tâche.
+     *
+     * @param gestionnaire le gestionnaire de tâches auquel ajouter la tâche.
+     * @return la tâche créée, ou null si l'utilisateur a annulé.
+     */
+    public Tache ajouterTacheTitreInteractive(GestionnaireTaches gestionnaire) {
+        while (true) {
+            System.out.print("Titre de la tâche (ou \"annuler\" pour abandonner) : ");
+            String saisie = scanner.nextLine();
+
+            if (estAnnulation(saisie)) {
+                System.out.println("Opération annulée. Aucune tâche n'a été ajoutée.");
+                return null;
+            }
+
+            if (saisie.trim().isEmpty()) {
+                System.out.println("Erreur : Le titre ne peut pas être vide. Veuillez réessayer ou taper \"annuler\".");
+                continue;
+            }
+
+            Tache tache = gestionnaire.ajouterTache(saisie.trim());
+            System.out.println("Succès : Tâche ajoutée avec l'identifiant #" + tache.getId() + ".");
+            return tache;
+        }
+    }
+
+    /**
      * Permet à l'utilisateur de retirer l'échéance d'une tâche de manière interactive (US-07).
      *
      * @param gestionnaire le gestionnaire de tâches.
