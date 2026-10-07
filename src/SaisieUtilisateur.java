@@ -1,3 +1,7 @@
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.util.Scanner;
 
 /**
@@ -6,6 +10,9 @@ import java.util.Scanner;
 public class SaisieUtilisateur {
 
     private static final String MOT_ANNULATION = "annuler";
+    private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter
+            .ofPattern("uuuu-MM-dd")
+            .withResolverStyle(ResolverStyle.STRICT);
     private final Scanner scanner;
 
     public SaisieUtilisateur() {
@@ -32,8 +39,36 @@ public class SaisieUtilisateur {
      * @return la tâche créée, ou null si l'utilisateur a annulé.
      */
     public Tache ajouterTacheTitreInteractive(GestionnaireTaches gestionnaire) {
+        String titre = demanderTitre();
+        if (titre == null) {
+            System.out.println("Opération annulée. Aucune tâche n'a été ajoutée.");
+            return null;
+        }
+
+        Tache tache = gestionnaire.ajouterTache(titre);
+        System.out.println("Succès : Tâche ajoutée avec l'identifiant #" + tache.getId() + ".");
+        return tache;
+    }
+
+    /**
+     * Permet à l'utilisateur d'ajouter une nouvelle tâche avec un titre et une échéance (US-03).
+     * L'échéance est optionnelle : une entrée vide (Entrée seule) signifie qu'aucune échéance
+     * n'est définie. Un format incorrect ou une date impossible (ex. 2026-02-30) est refusé et
+     * redemandé ; l'utilisateur peut taper "annuler" à tout moment pour abandonner l'ajout.
+     *
+     * @param gestionnaire le gestionnaire de tâches auquel ajouter la tâche.
+     * @return la tâche créée, ou null si l'utilisateur a annulé.
+     */
+    public Tache ajouterTacheEcheanceInteractive(GestionnaireTaches gestionnaire) {
+        String titre = demanderTitre();
+        if (titre == null) {
+            System.out.println("Opération annulée. Aucune tâche n'a été ajoutée.");
+            return null;
+        }
+
+        LocalDate echeance;
         while (true) {
-            System.out.print("Titre de la tâche (ou \"annuler\" pour abandonner) : ");
+            System.out.print("Échéance de la tâche (AAAA-MM-JJ, Entrée pour aucune, ou \"annuler\") : ");
             String saisie = scanner.nextLine();
 
             if (estAnnulation(saisie)) {
@@ -42,13 +77,44 @@ public class SaisieUtilisateur {
             }
 
             if (saisie.trim().isEmpty()) {
+                echeance = null;
+                break;
+            }
+
+            try {
+                echeance = LocalDate.parse(saisie.trim(), FORMAT_DATE);
+                break;
+            } catch (DateTimeParseException e) {
+                System.out.println("Erreur : Date invalide. Utilisez le format AAAA-MM-JJ (ex. 2026-11-15).");
+            }
+        }
+
+        Tache tache = gestionnaire.ajouterTache(titre, echeance);
+        System.out.println("Succès : Tâche ajoutée avec l'identifiant #" + tache.getId() + ".");
+        return tache;
+    }
+
+    /**
+     * Demande un titre de tâche en console. Redemande tant que le titre est vide ou composé
+     * uniquement d'espaces ; l'utilisateur peut taper "annuler" pour abandonner.
+     *
+     * @return le titre saisi (débarrassé des espaces superflus), ou null si annulé.
+     */
+    private String demanderTitre() {
+        while (true) {
+            System.out.print("Titre de la tâche (ou \"annuler\" pour abandonner) : ");
+            String saisie = scanner.nextLine();
+
+            if (estAnnulation(saisie)) {
+                return null;
+            }
+
+            if (saisie.trim().isEmpty()) {
                 System.out.println("Erreur : Le titre ne peut pas être vide. Veuillez réessayer ou taper \"annuler\".");
                 continue;
             }
 
-            Tache tache = gestionnaire.ajouterTache(saisie.trim());
-            System.out.println("Succès : Tâche ajoutée avec l'identifiant #" + tache.getId() + ".");
-            return tache;
+            return saisie.trim();
         }
     }
 
