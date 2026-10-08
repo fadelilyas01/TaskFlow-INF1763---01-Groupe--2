@@ -72,14 +72,24 @@ public class SaisieUtilisateur {
      * @return true si la sauvegarde a réussi, false sinon.
      */
     public boolean sauvegarderInteractive(GestionnaireTaches gestionnaireTaches, GestionnaireFichier gestionnaireFichier) {
+        int nbTaches = gestionnaireTaches.getTaches().size();
         try {
-            int nbTaches = gestionnaireTaches.getTaches().size();
             gestionnaireTaches.sauvegarder(gestionnaireFichier);
             System.out.println("Sauvegarde réussie : " + nbTaches + " tâche(s) enregistrée(s) avec succès dans "
                     + gestionnaireFichier.getCheminFichier() + ".");
             return true;
+        } catch (java.io.FileNotFoundException e) {
+            // Couvre les cas de permissions restreintes ou de chemin inaccessible/inexistant (US-12).
+            System.out.println("Échec de la sauvegarde : impossible d'écrire dans \""
+                    + gestionnaireFichier.getCheminFichier()
+                    + "\" (permissions restreintes ou chemin invalide). Aucune tâche n'a été enregistrée.");
+            System.out.println("Détail : " + e.getMessage());
+            return false;
         } catch (java.io.IOException e) {
-            System.out.println("Erreur lors de la sauvegarde : " + e.getMessage());
+            // Toute autre erreur d'entrée/sortie survenue pendant l'écriture (US-12).
+            System.out.println("Échec de la sauvegarde : une erreur d'entrée/sortie est survenue. "
+                    + "Aucune tâche n'a été enregistrée.");
+            System.out.println("Détail : " + e.getMessage());
             return false;
         }
     }
