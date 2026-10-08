@@ -48,27 +48,55 @@ Ce document présente le protocole de vérification du projet TaskFlow. Il déta
 
 ## 3. Revue et Vérification du Travail des Autres Membres
 
-### 3.1 Analyse de la contribution initiale de Souleymane (`TSouleymane`) - PR #13
-* **Objet** : PR #13 intitulée `feat(taches): ajout de tache avec titre et echeance (US-1, US-3)`.
-* **Constat de revue** :
-  * **Points positifs** : Le code proposé implémentait correctement la logique d'instanciation de `Tache` et la validation de format de date strict via `uuuu-MM-dd`.
-  * **Motif du rejet (fermeture sans merge)** : La PR regroupait deux User Stories distinctes (US-01 et US-03) dans une seule proposition générale. Cela enfreint le principe de traçabilité unitaire exigé pour le projet. De plus, elle intégrait des éléments touchant à la priorité sans laisser Djela traiter son issue US-02.
-  * **Action requise de Souleymane** :
-    1. Créer une branche `feature/us-01-ajout-titre` ne traitant que l'US-01 (création avec titre seul, validation non-vide).
-    2. Ouvrir une PR dédiée à l'US-01.
-    3. Une fois US-01 validée et fusionnée, créer `feature/us-03-ajout-echeance` pour ajouter la saisie de l'échéance optionnelle.
+### 2.4 Issue #1 (US-01) : Ajouter une tâche avec seulement un titre (Souleymane Traoré - `TSouleymane`)
+- **Branche** : `feature/us-01-ajout-titre-seul` (PR #17 - Fusionnée)
+- **Critères d'acceptation** :
+  1. Le titre ne peut pas être null, vide ou composé uniquement d'espaces.
+  2. En cas de titre invalide, un message d'erreur est affiché et l'application redemande la saisie ; l'utilisateur peut taper `"annuler"` pour abandonner.
+  3. La tâche reçoit un identifiant auto-incrémenté, priorité `NORMALE`, sans échéance (`null`) et statut `A_FAIRE`.
+  4. Un message de confirmation affiche l'identifiant attribué.
+- **Scénarios de test et résultats** :
+  * *Test 1 (Nominal)* : Saisie d'un titre `"Rédiger rapport"` -> Tâche créée avec ID auto-incrémenté, priorité `NORMALE`, statut `A_FAIRE`. -> **RÉSULTAT : SUCCÈS**.
+  * *Test 2 (Titre vide / espaces)* : Saisie d'une chaîne vide ou d'espaces -> Message `"Erreur : Le titre ne peut pas être vide..."` et invite renouvelée. -> **RÉSULTAT : SUCCÈS**.
+  * *Test 3 (Annulation)* : Saisie de `"annuler"` -> Retourne `null`, aucune tâche n'est ajoutée. -> **RÉSULTAT : SUCCÈS**.
 
 ---
 
-### 3.2 Grille de Vérification pour les Pull Requests à Venir
+### 2.5 Issue #3 (US-03) : Ajouter une tâche avec une échéance (Souleymane Traoré - `TSouleymane`)
+- **Branche** : `feature/us-03-ajout-echeance` (PR #18 - Fusionnée)
+- **Critères d'acceptation** :
+  1. Format strict `AAAA-MM-JJ` attendu (`uuuu-MM-dd` strict).
+  2. Les dates passées sont acceptées.
+  3. Les formats incorrects (ex. `2026/11/15`) ou dates impossibles (ex. `2026-02-30`) sont refusés avec un message et redemandés.
+  4. Si l'utilisateur appuie sur Entrée sans saisir de date, la tâche est créée sans échéance (`null`).
+  5. Annulation possible à tout moment (au titre ou à l'échéance).
+- **Scénarios de test et résultats** :
+  * *Test 1 (Date valide)* : Saisie de `2026-11-20` -> Échéance enregistrée correctement. -> **RÉSULTAT : SUCCÈS**.
+  * *Test 2 (Date passée)* : Saisie de `2025-01-01` -> Acceptée sans erreur. -> **RÉSULTAT : SUCCÈS**.
+  * *Test 3 (Date impossible)* : Saisie de `2026-02-30` -> Message `"Erreur : Date invalide. Utilisez le format AAAA-MM-JJ..."` et redemande. -> **RÉSULTAT : SUCCÈS**.
+  * *Test 4 (Sans date)* : Appui sur Entrée -> Tâche créée avec échéance `null`. -> **RÉSULTAT : SUCCÈS**.
+  * *Test 5 (Annulation échéance)* : Saisie `"annuler"` à l'étape date -> Opération annulée, aucune tâche créée. -> **RÉSULTAT : SUCCÈS**.
 
-Chaque membre de l'équipe devra faire valider sa PR selon la grille ci-dessous avant toute fusion sur `main` :
+---
+
+## 3. Revue et Vérification du Travail des Autres Membres
+
+### 3.1 Historique et validation des contributions de Souleymane (`TSouleymane`)
+* **PR #13 initiale (Fermée sans merge)** : Regroupait US-01 et US-03 sans séparation. Rejetée pour respecter la traçabilité unitaire.
+* **Résolution exemplaire** : Souleymane a redécoupé son travail en deux branches propres :
+  * **PR #17 (US-01)** : Validée, testée et fusionnée dans `main`.
+  * **PR #18 (US-03)** : Validée, testée et fusionnée dans `main`.
+* **Branche US-12 (`feature/us-12-signalement-echec-ecriture`)** : Commit `d976b1b` déjà poussé par Souleymane, en attente d'ouverture de PR.
+
+---
+
+### 3.2 Grille de Vérification pour les Pull Requests
 
 #### US-01 : Titre seul (`TSouleymane`)
-- [ ] Le titre ne peut pas être null, vide ou composé uniquement d'espaces.
-- [ ] Message d'erreur clair et possibilité de réesayer ou annuler (`annuler`).
-- [ ] La tâche reçoit un identifiant unique auto-incrémenté.
-- [ ] La priorité par défaut est `NORMALE`, l'échéance est `null`, le statut est `A_FAIRE`.
+- [x] Le titre ne peut pas être null, vide ou composé uniquement d'espaces.
+- [x] Message d'erreur clair et possibilité de réesayer ou annuler (`annuler`).
+- [x] La tâche reçoit un identifiant unique auto-incrémenté.
+- [x] La priorité par défaut est `NORMALE`, l'échéance est `null`, le statut est `A_FAIRE`.
 
 #### US-02 : Priorité à l'ajout (`Djela7`)
 - [ ] L'utilisateur peut saisir `1`, `2`, `3` ou `Basse`, `Normale`, `Élevée` (insensible à la casse).
@@ -76,10 +104,10 @@ Chaque membre de l'équipe devra faire valider sa PR selon la grille ci-dessous 
 - [ ] Une valeur inconnue (ex: "5", "Urgent") est refusée avec un message d'erreur et une invite à recommencer.
 
 #### US-03 : Échéance à l'ajout (`TSouleymane`)
-- [ ] Le format strict attendu est `AAAA-MM-JJ` (ex. `2026-11-15`).
-- [ ] Les dates passées sont acceptées.
-- [ ] Les dates impossibles (ex. `2026-02-30`) sont rejetées avec message explicite.
-- [ ] Une touche Entrée sans saisie laisse la tâche sans échéance (`null`).
+- [x] Le format strict attendu est `AAAA-MM-JJ` (ex. `2026-11-15`).
+- [x] Les dates passées sont acceptées.
+- [x] Les dates impossibles (ex. `2026-02-30`) sont rejetées avec message explicite.
+- [x] Une touche Entrée sans saisie laisse la tâche sans échéance (`null`).
 
 #### US-04 : Marquer comme terminée (`Djela7`)
 - [ ] Si l'ID existe et que le statut est `A_FAIRE` ou `EN_COURS`, le statut passe à `TERMINEE`.
