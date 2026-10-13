@@ -167,6 +167,26 @@ public class GestionnaireTaches {
     }
 
     /**
+     * Attribue ou modifie l'échéance d'une tâche existante identifiée par son identifiant (US-06).
+     *
+     * @param id               identifiant de la tâche.
+     * @param nouvelleEcheance nouvelle date d'échéance (non nulle).
+     * @return true si l'échéance a été mise à jour avec succès, false si la tâche est introuvable.
+     * @throws IllegalArgumentException si l'échéance fournie est nulle.
+     */
+    public boolean modifierEcheance(int id, LocalDate nouvelleEcheance) {
+        if (nouvelleEcheance == null) {
+            throw new IllegalArgumentException("L'échéance ne peut pas être nulle. Utilisez retirerEcheance pour la supprimer.");
+        }
+        Tache tache = trouverTacheParId(id);
+        if (tache == null) {
+            return false;
+        }
+        tache.setEcheance(nouvelleEcheance);
+        return true;
+    }
+
+    /**
      * Retourne une vue non modifiable de la liste des tâches.
      *
      * @return liste des tâches.
