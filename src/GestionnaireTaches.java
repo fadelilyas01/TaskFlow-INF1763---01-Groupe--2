@@ -232,10 +232,28 @@ public class GestionnaireTaches {
         }
         List<Tache> chargees = gestionnaireFichier.chargerTaches();
         this.taches.clear();
+        this.prochainId = 1;
         for (Tache t : chargees) {
             ajouterTacheExistante(t);
         }
+        recalculerProchainId();
         return chargees.size();
+    }
+
+    /**
+     * Recalcule l'identifiant pour la prochaine tâche créée en s'assurant qu'il soit
+     * strictement supérieur au maximum des identifiants existants (US-10).
+     * Garantit l'absence totale de collision ou d'écrasement d'identifiants
+     * après rechargement ou cycles d'arrêt/redémarrage successifs.
+     */
+    public void recalculerProchainId() {
+        int maxId = 0;
+        for (Tache t : taches) {
+            if (t.getId() > maxId) {
+                maxId = t.getId();
+            }
+        }
+        this.prochainId = Math.max(this.prochainId, maxId + 1);
     }
 
     /**
