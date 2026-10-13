@@ -11,12 +11,11 @@ public class Main {
 
         // US-11 & US-09 : Rechargement des données et vérification de conformité
         try {
-            List<Tache> tachesChargees = gestionnaireFichier.chargerTaches();
-            for (Tache t : tachesChargees) {
-                gestionnaireTaches.ajouterTacheExistante(t);
-            }
-            if (!tachesChargees.isEmpty()) {
-                System.out.println("Données rechargées avec succès : " + tachesChargees.size() + " tâche(s) présente(s).");
+            int nbTaches = gestionnaireTaches.chargerAutomatiquement(gestionnaireFichier);
+            if (nbTaches > 0) {
+                System.out.println("Données rechargées avec succès : " + nbTaches + " tâche(s) présente(s).");
+            } else {
+                System.out.println("Aucune donnée préexistante : démarrage avec une liste de tâches vide.");
             }
         } catch (FichierCorrompuException e) {
             System.err.println("ERREUR CRITIQUE [US-11] : Le fichier de données est corrompu ou mal formé.");
