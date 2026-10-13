@@ -297,6 +297,71 @@ public class SaisieUtilisateur {
     }
 
     /**
+     * Permet à l'utilisateur d'attribuer ou de modifier l'échéance d'une tâche existante de manière interactive (US-06).
+     * La date doit respecter le format strict AAAA-MM-JJ (les dates passées sont acceptées).
+     * En cas de format invalide ou d'annulation, l'échéance préexistante reste strictement inchangée.
+     *
+     * @param gestionnaire le gestionnaire de tâches.
+     * @return true si l'échéance a été mise à jour avec succès, false sinon.
+     */
+    public boolean modifierEcheanceInteractive(GestionnaireTaches gestionnaire) {
+        System.out.print("Entrez l'identifiant de la tâche pour attribuer/modifier son échéance (ou \"annuler\") : ");
+        String saisieId = scanner.nextLine();
+
+        if (estAnnulation(saisieId)) {
+            System.out.println("Opération annulée.");
+            return false;
+        }
+
+        int id;
+        try {
+            id = Integer.parseInt(saisieId.trim());
+        } catch (NumberFormatException e) {
+            System.out.println("Erreur : L'identifiant doit être un entier numérique valide.");
+            return false;
+        }
+
+        Tache tache = gestionnaire.trouverTacheParId(id);
+        if (tache == null) {
+            System.out.println("Erreur : Aucune tâche trouvée avec l'identifiant #" + id + ".");
+            return false;
+        }
+
+        String echeanceActuelle = (tache.getEcheance() != null) ? tache.getEcheance().toString() : "aucune";
+        System.out.println("Tâche sélectionnée : #" + id + " (\"" + tache.getTitre() + "\") - Échéance actuelle : " + echeanceActuelle);
+
+        LocalDate nouvelleEcheance;
+        while (true) {
+            System.out.print("Nouvelle échéance (AAAA-MM-JJ ou \"annuler\") : ");
+            String saisieDate = scanner.nextLine();
+
+            if (estAnnulation(saisieDate)) {
+                System.out.println("Opération annulée. L'échéance demeure inchangée (" + echeanceActuelle + ").");
+                return false;
+            }
+
+            if (saisieDate.trim().isEmpty()) {
+                System.out.println("Erreur : Veuillez saisir une date au format AAAA-MM-JJ (ex. 2026-11-15) ou taper \"annuler\".");
+                continue;
+            }
+
+            try {
+                nouvelleEcheance = LocalDate.parse(saisieDate.trim(), FORMAT_DATE);
+                break;
+            } catch (DateTimeParseException e) {
+                System.out.println("Erreur : Date invalide. Utilisez le format AAAA-MM-JJ (ex. 2026-11-15).");
+            }
+        }
+
+        boolean succes = gestionnaire.modifierEcheance(id, nouvelleEcheance);
+        if (succes) {
+            System.out.println("Succès : L'échéance de la tâche #" + id + " a été mise à jour au " + nouvelleEcheance + ".");
+            return true;
+        }
+        return false;
+    }
+
+    /**
      * Déroule la commande explicite de sauvegarde des données (US-08).
      *
      * @param gestionnaireTaches  le gestionnaire contenant les tâches.
