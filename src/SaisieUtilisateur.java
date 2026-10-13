@@ -253,6 +253,50 @@ public class SaisieUtilisateur {
     }
 
     /**
+     * Permet à l'utilisateur de modifier la priorité d'une tâche existante de manière interactive (US-05).
+     *
+     * @param gestionnaire le gestionnaire de tâches.
+     * @return true si la priorité a été modifiée avec succès, false sinon.
+     */
+    public boolean modifierPrioriteInteractive(GestionnaireTaches gestionnaire) {
+        System.out.print("Entrez l'identifiant de la tâche pour modifier sa priorité (ou \"annuler\") : ");
+        String saisieId = scanner.nextLine();
+
+        if (estAnnulation(saisieId)) {
+            System.out.println("Opération annulée.");
+            return false;
+        }
+
+        int id;
+        try {
+            id = Integer.parseInt(saisieId.trim());
+        } catch (NumberFormatException e) {
+            System.out.println("Erreur : L'identifiant doit être un entier numérique valide.");
+            return false;
+        }
+
+        Tache tache = gestionnaire.trouverTacheParId(id);
+        if (tache == null) {
+            System.out.println("Erreur : Aucune tâche trouvée avec l'identifiant #" + id + ".");
+            return false;
+        }
+
+        System.out.println("Tâche sélectionnée : #" + id + " (\"" + tache.getTitre() + "\") - Priorité actuelle : " + tache.getPriorite());
+        Tache.Priorite nouvellePriorite = demanderPriorite();
+        if (nouvellePriorite == null) {
+            System.out.println("Opération annulée. La priorité demeure inchangée (" + tache.getPriorite() + ").");
+            return false;
+        }
+
+        boolean succes = gestionnaire.modifierPriorite(id, nouvellePriorite);
+        if (succes) {
+            System.out.println("Succès : La priorité de la tâche #" + id + " a été modifiée à " + nouvellePriorite + ".");
+            return true;
+        }
+        return false;
+    }
+
+    /**
      * Déroule la commande explicite de sauvegarde des données (US-08).
      *
      * @param gestionnaireTaches  le gestionnaire contenant les tâches.
