@@ -6,9 +6,10 @@ import java.util.List;
 public class Main {
 
     public static void main(String[] args) {
+        java.util.Scanner scanner = new java.util.Scanner(System.in);
         GestionnaireFichier gestionnaireFichier = new GestionnaireFichier();
         GestionnaireTaches gestionnaireTaches = new GestionnaireTaches();
-        SaisieUtilisateur saisieUtilisateur = new SaisieUtilisateur();
+        SaisieUtilisateur saisieUtilisateur = new SaisieUtilisateur(scanner);
 
         // US-11 & US-09 : Rechargement des données et vérification de conformité
         try {
@@ -30,7 +31,6 @@ public class Main {
 
         System.out.println("=== TaskFlow démarré avec succès ===");
 
-        java.util.Scanner scanner = new java.util.Scanner(System.in);
         boolean continuer = true;
 
         while (continuer) {

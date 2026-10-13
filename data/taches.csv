@@ -1,0 +1,9 @@
+id,titre,priorite,echeance,statut
+1,Initialisation du dépôt et configuration du workflow Git,NORMALE,2026-10-05,TERMINEE
+2,Modélisation des entités Tache et GestionnaireTaches,ELEVEE,2026-10-06,TERMINEE
+3,Implémentation du module de persistance CSV et gestion des erreurs,ELEVEE,2026-10-07,TERMINEE
+4,Développement des flux interactifs de saisie utilisateur,NORMALE,2026-10-08,TERMINEE
+5,Rédaction du dossier de vérification et assurance qualité,ELEVEE,2026-10-20,EN_COURS
+6,Préparation du support de présentation pour l'équipe,NORMALE,2026-10-22,A_FAIRE
+7,Audit de robustesse aux entrées invalides et cas limites,BASSE,,A_FAIRE
+8,Validation finale et remise académique du projet TaskFlow,ELEVEE,2026-10-25,A_FAIRE
