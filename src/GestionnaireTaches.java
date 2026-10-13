@@ -147,6 +147,26 @@ public class GestionnaireTaches {
     }
 
     /**
+     * Modifie la priorité d'une tâche existante identifiée par son identifiant (US-05).
+     *
+     * @param id               identifiant de la tâche.
+     * @param nouvellePriorite nouvelle priorité à appliquer.
+     * @return true si la modification a été effectuée avec succès, false si la tâche est introuvable.
+     * @throws IllegalArgumentException si la priorité fournie est nulle.
+     */
+    public boolean modifierPriorite(int id, Tache.Priorite nouvellePriorite) {
+        if (nouvellePriorite == null) {
+            throw new IllegalArgumentException("La priorité ne peut pas être nulle.");
+        }
+        Tache tache = trouverTacheParId(id);
+        if (tache == null) {
+            return false;
+        }
+        tache.setPriorite(nouvellePriorite);
+        return true;
+    }
+
+    /**
      * Retourne une vue non modifiable de la liste des tâches.
      *
      * @return liste des tâches.
