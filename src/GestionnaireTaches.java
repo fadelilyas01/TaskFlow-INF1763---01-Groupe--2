@@ -101,6 +101,35 @@ public class GestionnaireTaches {
     }
 
     /**
+     * Résultat du marquage d'une tâche comme terminée (US-04).
+     */
+    public enum ResultatMarquageTerminee {
+        SUCCES,
+        DEJA_TERMINEE,
+        INTROUVABLE
+    }
+
+    /**
+     * Marque une tâche comme terminée à l'aide de son identifiant (US-04).
+     * Si la tâche est trouvée et n'est pas encore terminée, son statut passe à TERMINEE
+     * sans modifier ses autres attributs (titre, priorité, échéance).
+     *
+     * @param id identifiant de la tâche.
+     * @return SUCCES si modifiée, DEJA_TERMINEE si elle l'était déjà, INTROUVABLE si inexistante.
+     */
+    public ResultatMarquageTerminee marquerTerminee(int id) {
+        Tache tache = trouverTacheParId(id);
+        if (tache == null) {
+            return ResultatMarquageTerminee.INTROUVABLE;
+        }
+        if (tache.getStatut() == Tache.Statut.TERMINEE) {
+            return ResultatMarquageTerminee.DEJA_TERMINEE;
+        }
+        tache.setStatut(Tache.Statut.TERMINEE);
+        return ResultatMarquageTerminee.SUCCES;
+    }
+
+    /**
      * Retire l'échéance d'une tâche existante identifiée par son identifiant (US-07).
      * Si la tâche existe, son échéance est supprimée et la méthode retourne true.
      * Si l'identifiant est introuvable, la méthode retourne false sans impacter les autres éléments.

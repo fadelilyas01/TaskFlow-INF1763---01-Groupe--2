@@ -174,6 +174,44 @@ public class SaisieUtilisateur {
     }
 
     /**
+     * Permet à l'utilisateur de marquer une tâche comme terminée de manière interactive (US-04).
+     *
+     * @param gestionnaire le gestionnaire de tâches.
+     * @return true si le statut a été mis à jour ou si elle était déjà terminée, false en cas d'erreur ou d'annulation.
+     */
+    public boolean marquerTermineeInteractive(GestionnaireTaches gestionnaire) {
+        System.out.print("Entrez l'identifiant de la tâche à marquer comme terminée (ou \"annuler\") : ");
+        String saisie = scanner.nextLine();
+
+        if (estAnnulation(saisie)) {
+            System.out.println("Opération annulée.");
+            return false;
+        }
+
+        try {
+            int id = Integer.parseInt(saisie.trim());
+            Tache tache = gestionnaire.trouverTacheParId(id);
+
+            GestionnaireTaches.ResultatMarquageTerminee resultat = gestionnaire.marquerTerminee(id);
+            switch (resultat) {
+                case SUCCES:
+                    System.out.println("Succès : La tâche #" + id + " (\"" + tache.getTitre() + "\") a été marquée comme terminée.");
+                    return true;
+                case DEJA_TERMINEE:
+                    System.out.println("Information : La tâche #" + id + " (\"" + tache.getTitre() + "\") est déjà marquée comme terminée.");
+                    return true;
+                case INTROUVABLE:
+                default:
+                    System.out.println("Erreur : Aucune tâche trouvée avec l'identifiant #" + id + ".");
+                    return false;
+            }
+        } catch (NumberFormatException e) {
+            System.out.println("Erreur : L'identifiant doit être un entier numérique valide.");
+            return false;
+        }
+    }
+
+    /**
      * Permet à l'utilisateur de retirer l'échéance d'une tâche de manière interactive (US-07).
      *
      * @param gestionnaire le gestionnaire de tâches.
