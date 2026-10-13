@@ -12,11 +12,11 @@
 
 | Membre | Identifiant GitHub | Rôle principal | Issues assignées | Statut d'avancement |
 | :--- | :--- | :--- | :--- | :--- |
-| **Ilyas Fadel** | `fadelilyas01` | Lead Développeur / Persistance & Tâches | **#7** (US-07), **#8** (US-08), **#11** (US-11) | **Terminé & Fusionné** |
-| **Souleymane Traoré** | `TSouleymane` | Développeur / Création de tâches | **#1** (US-01), **#3** (US-03), **#12** (US-12) | **US-01 & US-03 Fusionnées**, US-12 prête |
-| **Djela** | `Djela7` | Développeur / Statuts & Priorités | **#2** (US-02), **#4** (US-04), **#12** (US-12) | En cours (branches créées) |
-| **Ygseven** | `ygseven` | Développeur / Édition & Robustesse | **#5** (US-05), **#6** (US-06), **#11** (US-11) | À faire (en attente de branche) |
-| **Serigne Fallou** | `serignefalloud079` | Développeur / Rechargement & Continuité | **#9** (US-09), **#10** (US-10) | À faire (en attente de branche) |
+| **Ilyas Fadel** | `fadelilyas01` | Lead Développeur / Persistance & Tâches | **#7** (US-07), **#8** (US-08), **#11** (US-11) | **Terminé & Fusionné (PRs #14, #15, #16)** |
+| **Souleymane Traoré** | `TSouleymane` | Développeur / Création de tâches | **#1** (US-01), **#3** (US-03), **#12** (US-12) | **Terminé & Fusionné (PRs #17, #18, #19)** |
+| **Djela** | `Djela7` | Développeur / Statuts & Priorités | **#2** (US-02), **#4** (US-04), **#12** (US-12) | **Terminé & Fusionné (PRs #19, #20, #21)** |
+| **Ygseven** | `ygseven` | Développeur / Édition & Robustesse | **#5** (US-05), **#6** (US-06), **#11** (US-11) | **Terminé & Fusionné (PRs #16, #22, #23)** |
+| **Serigne Fallou** | `serignefalloud079` | Développeur / Rechargement & Continuité | **#9** (US-09), **#10** (US-10) | **Terminé & Fusionné (PRs #24, #25)** |
 
 ---
 
@@ -25,17 +25,17 @@
 | Réf | Intitulé de la User Story | Responsable(s) | Priorité | Estimation (SP) | Itération | Statut |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **US-01** | Ajouter une tâche avec seulement un titre | TSouleymane | Normale | 2 SP | Itération 1 | **Validé (PR #17)** |
-| **US-02** | Ajouter une tâche en choisissant la priorité | Djela7 | Normale | 2 SP | Itération 1 | En cours |
+| **US-02** | Ajouter une tâche en choisissant la priorité | Djela7 | Normale | 2 SP | Itération 1 | **Validé (PR #20)** |
 | **US-03** | Ajouter une tâche avec une échéance | TSouleymane | Normale | 2 SP | Itération 1 | **Validé (PR #18)** |
-| **US-04** | Marquer une tâche comme terminée | Djela7 | Élevée | 2 SP | Itération 1 | En cours |
-| **US-05** | Modifier la priorité d'une tâche | ygseven | Normale | 2 SP | Itération 2 | À faire |
-| **US-06** | Attribuer ou modifier l'échéance d'une tâche | ygseven | Normale | 3 SP | Itération 2 | À faire |
+| **US-04** | Marquer une tâche comme terminée | Djela7 | Élevée | 2 SP | Itération 1 | **Validé (PR #21)** |
+| **US-05** | Modifier la priorité d'une tâche | ygseven | Normale | 2 SP | Itération 2 | **Validé (PR #22)** |
+| **US-06** | Attribuer ou modifier l'échéance d'une tâche | ygseven | Normale | 3 SP | Itération 2 | **Validé (PR #23)** |
 | **US-07** | Retirer l'échéance d'une tâche | fadelilyas01 | Basse | 1 SP | Itération 2 | **Validé (PR #14)** |
 | **US-08** | Sauvegarde explicite des données dans un fichier local | fadelilyas01 | Élevée | 3 SP | Itération 2 | **Validé (PR #15)** |
-| **US-09** | Rechargement automatique au démarrage | serignefalloud079 | Élevée | 3 SP | Itération 2 | À faire |
-| **US-10** | Continuité et unicité des identifiants après rechargement | serignefalloud079 | Normale | 2 SP | Itération 2 | À faire |
+| **US-09** | Rechargement automatique au démarrage | serignefalloud079 | Élevée | 3 SP | Itération 2 | **Validé (PR #24)** |
+| **US-10** | Continuité et unicité des identifiants après rechargement | serignefalloud079 | Normale | 2 SP | Itération 2 | **Validé (PR #25)** |
 | **US-11** | Détection et gestion d'un fichier corrompu ou illisible | fadelilyas01, ygseven | Normale | 3 SP | Itération 2 | **Validé (PR #16)** |
-| **US-12** | Signalement des échecs d'écriture lors de la sauvegarde | Djela7, TSouleymane | Normale | 2 SP | Itération 2 | Branche prête |
+| **US-12** | Signalement des échecs d'écriture lors de la sauvegarde | Djela7, TSouleymane | Normale | 2 SP | Itération 2 | **Validé (PR #19)** |
 
 ---
 

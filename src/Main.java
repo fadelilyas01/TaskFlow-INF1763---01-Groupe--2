@@ -8,6 +8,7 @@ public class Main {
     public static void main(String[] args) {
         GestionnaireFichier gestionnaireFichier = new GestionnaireFichier();
         GestionnaireTaches gestionnaireTaches = new GestionnaireTaches();
+        SaisieUtilisateur saisieUtilisateur = new SaisieUtilisateur();
 
         // US-11 & US-09 : Rechargement des données et vérification de conformité
         try {
@@ -28,5 +29,65 @@ public class Main {
         }
 
         System.out.println("=== TaskFlow démarré avec succès ===");
+
+        java.util.Scanner scanner = new java.util.Scanner(System.in);
+        boolean continuer = true;
+
+        while (continuer) {
+            afficherMenu();
+            System.out.print("Choisissez une option (0-9) : ");
+            String choix = scanner.nextLine().trim();
+
+            switch (choix) {
+                case "1":
+                    saisieUtilisateur.ajouterTacheTitreInteractive(gestionnaireTaches);
+                    break;
+                case "2":
+                    saisieUtilisateur.ajouterTachePrioriteInteractive(gestionnaireTaches);
+                    break;
+                case "3":
+                    saisieUtilisateur.ajouterTacheEcheanceInteractive(gestionnaireTaches);
+                    break;
+                case "4":
+                    saisieUtilisateur.afficherTaches(gestionnaireTaches);
+                    break;
+                case "5":
+                    saisieUtilisateur.marquerTermineeInteractive(gestionnaireTaches);
+                    break;
+                case "6":
+                    saisieUtilisateur.modifierPrioriteInteractive(gestionnaireTaches);
+                    break;
+                case "7":
+                    saisieUtilisateur.modifierEcheanceInteractive(gestionnaireTaches);
+                    break;
+                case "8":
+                    saisieUtilisateur.retirerEcheanceInteractive(gestionnaireTaches);
+                    break;
+                case "9":
+                    saisieUtilisateur.sauvegarderInteractive(gestionnaireTaches, gestionnaireFichier);
+                    break;
+                case "0":
+                    System.out.println("\nMerci d'avoir utilisé TaskFlow. Au revoir !");
+                    continuer = false;
+                    break;
+                default:
+                    System.out.println("Option invalide. Veuillez saisir un chiffre entre 0 et 9.");
+            }
+        }
+    }
+
+    private static void afficherMenu() {
+        System.out.println("\n----------------- Menu TaskFlow -----------------");
+        System.out.println(" 1. Ajouter une tâche (titre seul)");
+        System.out.println(" 2. Ajouter une tâche (avec priorité)");
+        System.out.println(" 3. Ajouter une tâche (avec échéance)");
+        System.out.println(" 4. Afficher la liste des tâches");
+        System.out.println(" 5. Marquer une tâche comme terminée");
+        System.out.println(" 6. Modifier la priorité d'une tâche");
+        System.out.println(" 7. Modifier/attribuer l'échéance d'une tâche");
+        System.out.println(" 8. Retirer l'échéance d'une tâche");
+        System.out.println(" 9. Sauvegarder les tâches dans le fichier local");
+        System.out.println(" 0. Quitter");
+        System.out.println("-------------------------------------------------");
     }
 }

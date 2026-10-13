@@ -99,9 +99,9 @@ Ce document présente le protocole de vérification du projet TaskFlow. Il déta
 - [x] La priorité par défaut est `NORMALE`, l'échéance est `null`, le statut est `A_FAIRE`.
 
 #### US-02 : Priorité à l'ajout (`Djela7`)
-- [ ] L'utilisateur peut saisir `1`, `2`, `3` ou `Basse`, `Normale`, `Élevée` (insensible à la casse).
-- [ ] Une touche Entrée sans saisie sélectionne automatiquement `NORMALE`.
-- [ ] Une valeur inconnue (ex: "5", "Urgent") est refusée avec un message d'erreur et une invite à recommencer.
+- [x] L'utilisateur peut saisir `1`, `2`, `3` ou `Basse`, `Normale`, `Élevée` (insensible à la casse).
+- [x] Une touche Entrée sans saisie sélectionne automatiquement `NORMALE`.
+- [x] Une valeur inconnue (ex: "5", "Urgent") est refusée avec un message d'erreur et une invite à recommencer.
 
 #### US-03 : Échéance à l'ajout (`TSouleymane`)
 - [x] Le format strict attendu est `AAAA-MM-JJ` (ex. `2026-11-15`).
@@ -110,28 +110,33 @@ Ce document présente le protocole de vérification du projet TaskFlow. Il déta
 - [x] Une touche Entrée sans saisie laisse la tâche sans échéance (`null`).
 
 #### US-04 : Marquer comme terminée (`Djela7`)
-- [ ] Si l'ID existe et que le statut est `A_FAIRE` ou `EN_COURS`, le statut passe à `TERMINEE`.
-- [ ] Si la tâche est déjà `TERMINEE`, affichage d'un message informatif sans altérer la tâche.
-- [ ] Si l'ID n'existe pas, message d'erreur explicite.
+- [x] Si l'ID existe et que le statut est `A_FAIRE` ou `EN_COURS`, le statut passe à `TERMINEE`.
+- [x] Si la tâche est déjà `TERMINEE`, affichage d'un message informatif sans altérer la tâche.
+- [x] Si l'ID n'existe pas, message d'erreur explicite.
 
 #### US-05 : Modifier la priorité (`ygseven`)
-- [ ] Modification effective pour un ID existant vers `BASSE`, `NORMALE` ou `ELEVEE`.
-- [ ] Rejet des priorités invalides sans altérer la priorité existante.
-- [ ] Avertissement clair si l'ID est inconnu.
+- [x] Modification effective pour un ID existant vers `BASSE`, `NORMALE` ou `ELEVEE`.
+- [x] Rejet des priorités invalides sans altérer la priorité existante.
+- [x] Avertissement clair si l'ID est inconnu.
 
 #### US-06 : Attribuer ou modifier l'échéance (`ygseven`)
-- [ ] Mise à jour effective avec une date valide au format `AAAA-MM-JJ`.
-- [ ] Rejet des dates invalides avec conservation de l'ancienne échéance.
-- [ ] Avertissement clair si l'ID est inconnu.
+- [x] Mise à jour effective avec une date valide au format `AAAA-MM-JJ`.
+- [x] Rejet des dates invalides avec conservation de l'ancienne échéance.
+- [x] Avertissement clair si l'ID est inconnu.
 
 #### US-09 : Rechargement automatique (`serignefalloud079`)
-- [ ] Au démarrage de l'application, les tâches du fichier `data/taches.csv` sont rechargées dans le gestionnaire.
-- [ ] Si le fichier n'existe pas encore, démarrage silencieux avec 0 tâche sans lever d'exception.
+- [x] Au démarrage de l'application, les tâches du fichier `data/taches.csv` sont rechargées dans le gestionnaire.
+- [x] Si le fichier n'existe pas encore, démarrage silencieux avec 0 tâche sans lever d'exception.
 
 #### US-10 : Continuité des identifiants (`serignefalloud079`)
-- [ ] Après rechargement de tâches existantes (ex. IDs 1, 2, 5), la prochaine tâche créée reçoit l'ID 6 (strictement supérieur au max existant).
-- [ ] Aucun conflit ou écrasement d'identifiant possible lors de cycles successifs de redémarrage.
+- [x] Après rechargement de tâches existantes (ex. IDs 1, 2, 5), la prochaine tâche créée reçoit l'ID 6 (strictement supérieur au max existant).
+- [x] Aucun conflit ou écrasement d'identifiant possible lors de cycles successifs de redémarrage.
 
 #### US-12 : Signalement des échecs d'écriture (`Djela7`, `TSouleymane`)
-- [ ] Si l'écriture sur le disque échoue (droits d'accès restreints, support protégé, chemin erroné), avertir explicitement l'utilisateur.
-- [ ] Aucun message de succès ne doit être affiché si l'opération a échoué.
+- [x] Si l'écriture sur le disque échoue (droits d'accès restreints, support protégé, chemin erroné), avertir explicitement l'utilisateur.
+- [x] Aucun message de succès ne doit être affiché si l'opération a échoué.
+
+---
+
+## 4. Synthèse Globale de Validation
+Toutes les **12 User Stories** du projet TaskFlow ont été implémentées, testées selon la grille d'acceptation et intégrées avec succès dans la branche principale `main` via des Pull Requests unitaires dédiées. L'application dispose d'un menu console interactif complet et robuste permettant de manipuler l'ensemble des cas d'usage avec persistance des données.
