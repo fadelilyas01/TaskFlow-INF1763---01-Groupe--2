@@ -51,6 +51,61 @@ public class SaisieUtilisateur {
     }
 
     /**
+     * Demande la priorité de la tâche en console (US-02).
+     * Accepte 1/Basse, 2/Normale, 3/Élevée (insensible à la casse).
+     * Une entrée vide (Entrée seule) sélectionne la priorité NORMALE par défaut.
+     * L'utilisateur peut taper "annuler" pour interrompre l'opération.
+     *
+     * @return la priorité choisie, ou null si l'utilisateur a annulé.
+     */
+    public Tache.Priorite demanderPriorite() {
+        while (true) {
+            System.out.print("Priorité (1: Basse, 2: Normale, 3: Élevée, Entrée pour Normale, ou \"annuler\") : ");
+            String saisie = scanner.nextLine();
+
+            if (estAnnulation(saisie)) {
+                return null;
+            }
+
+            if (saisie.trim().isEmpty()) {
+                return Tache.Priorite.NORMALE;
+            }
+
+            try {
+                return Tache.Priorite.fromString(saisie.trim());
+            } catch (IllegalArgumentException e) {
+                System.out.println("Erreur : Priorité invalide. Veuillez saisir 1 (Basse), 2 (Normale), 3 (Élevée) ou taper \"annuler\".");
+            }
+        }
+    }
+
+    /**
+     * Permet à l'utilisateur d'ajouter une nouvelle tâche en spécifiant son titre et sa priorité (US-02).
+     * Si l'utilisateur appuie sur Entrée à la priorité, la valeur NORMALE est appliquée par défaut.
+     * L'utilisateur peut annuler à tout moment (au titre ou à la priorité).
+     *
+     * @param gestionnaire le gestionnaire de tâches.
+     * @return la tâche créée, ou null si annulé.
+     */
+    public Tache ajouterTachePrioriteInteractive(GestionnaireTaches gestionnaire) {
+        String titre = demanderTitre();
+        if (titre == null) {
+            System.out.println("Opération annulée. Aucune tâche n'a été ajoutée.");
+            return null;
+        }
+
+        Tache.Priorite priorite = demanderPriorite();
+        if (priorite == null) {
+            System.out.println("Opération annulée. Aucune tâche n'a été ajoutée.");
+            return null;
+        }
+
+        Tache tache = gestionnaire.ajouterTache(titre, priorite);
+        System.out.println("Succès : Tâche ajoutée avec l'identifiant #" + tache.getId() + " (priorité : " + tache.getPriorite() + ").");
+        return tache;
+    }
+
+    /**
      * Permet à l'utilisateur d'ajouter une nouvelle tâche avec un titre et une échéance (US-03).
      * L'échéance est optionnelle : une entrée vide (Entrée seule) signifie qu'aucune échéance
      * n'est définie. Un format incorrect ou une date impossible (ex. 2026-02-30) est refusé et

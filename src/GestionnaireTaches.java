@@ -39,6 +39,18 @@ public class GestionnaireTaches {
     }
 
     /**
+     * Ajoute une nouvelle tâche avec titre et priorité (US-02).
+     *
+     * @param titre    le titre de la tâche (non vide).
+     * @param priorite la priorité de la tâche.
+     * @return la tâche créée.
+     * @throws IllegalArgumentException si le titre est vide ou invalide.
+     */
+    public Tache ajouterTache(String titre, Tache.Priorite priorite) {
+        return ajouterTache(titre, priorite, null);
+    }
+
+    /**
      * Ajoute une nouvelle tâche avec titre, priorité et échéance.
      *
      * @param titre    le titre de la tâche (non vide).
