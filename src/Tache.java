@@ -18,7 +18,11 @@ public class Tache {
             if (texte == null || texte.trim().isEmpty()) {
                 return NORMALE;
             }
-            switch (texte.trim().toUpperCase()) {
+            String s = texte.trim().toUpperCase()
+                    .replace("É", "E")
+                    .replace("È", "E")
+                    .replace("Ê", "E");
+            switch (s) {
                 case "1":
                 case "BASSE":
                     return BASSE;
@@ -27,7 +31,7 @@ public class Tache {
                     return NORMALE;
                 case "3":
                 case "ELEVEE":
-                case "ÉLEVÉE":
+                case "ELEVE":
                     return ELEVEE;
                 default:
                     throw new IllegalArgumentException("Priorité invalide : " + texte);
@@ -47,16 +51,19 @@ public class Tache {
             if (texte == null || texte.trim().isEmpty()) {
                 return A_FAIRE;
             }
-            switch (texte.trim().toUpperCase()) {
+            String s = texte.trim().toUpperCase()
+                    .replace("À", "A")
+                    .replace("É", "E")
+                    .replace("È", "E");
+            switch (s) {
                 case "A_FAIRE":
-                case "À FAIRE":
                 case "A FAIRE":
                     return A_FAIRE;
                 case "EN_COURS":
                 case "EN COURS":
                     return EN_COURS;
                 case "TERMINEE":
-                case "TERMINÉE":
+                case "TERMINE":
                     return TERMINEE;
                 default:
                     throw new IllegalArgumentException("Statut invalide : " + texte);
