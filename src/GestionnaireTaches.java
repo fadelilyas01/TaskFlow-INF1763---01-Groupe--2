@@ -217,6 +217,28 @@ public class GestionnaireTaches {
     }
 
     /**
+     * Charge automatiquement les tâches au démarrage à partir du gestionnaire de fichier (US-09).
+     * Si le fichier n'existe pas, démarre avec une liste vide sans lever d'exception.
+     * Si le fichier existe et est valide, les tâches sont rechargées avec leurs attributs exacts.
+     *
+     * @param gestionnaireFichier le gestionnaire de fichier source.
+     * @return le nombre de tâches rechargées.
+     * @throws java.io.IOException en cas d'erreur I/O.
+     * @throws FichierCorrompuException si le fichier de données est corrompu.
+     */
+    public int chargerAutomatiquement(GestionnaireFichier gestionnaireFichier) throws java.io.IOException, FichierCorrompuException {
+        if (gestionnaireFichier == null) {
+            throw new IllegalArgumentException("Le gestionnaire de fichier ne peut pas être nul.");
+        }
+        List<Tache> chargees = gestionnaireFichier.chargerTaches();
+        this.taches.clear();
+        for (Tache t : chargees) {
+            ajouterTacheExistante(t);
+        }
+        return chargees.size();
+    }
+
+    /**
      * Vide la liste des tâches et réinitialise le compteur.
      */
     public void vider() {
