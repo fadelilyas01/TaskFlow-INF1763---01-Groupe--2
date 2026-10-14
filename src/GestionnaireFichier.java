@@ -204,12 +204,22 @@ public class GestionnaireFichier {
                     throw new FichierCorrompuException("Ligne " + noLigne + " corrompue dans '" + cheminCible
                             + "' : statut inconnu '" + colonnes.get(4) + "'. Valeurs attendues : A_FAIRE, EN_COURS, TERMINEE.");
                 }
-
-                liste.add(new Tache(id, titre, priorite, echeance, statut));
+        // US-10 : vérifier les identifiants dupliqués
+           for (Tache t : liste) {
+                  if (t.getId() == id) {
+                   throw new FichierCorrompuException(
+                       "Ligne " + noLigne
+                          + " : identifiant dupliqué : " + id
+                   );
+               }
             }
-        }
 
-        return liste;
+            liste.add(new Tache(id, titre, priorite, echeance, statut));
+               
+                    }
+            }
+
+     return liste;
     }
 
     /**
