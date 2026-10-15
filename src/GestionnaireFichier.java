@@ -12,7 +12,9 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Gère la persistance des données de l'application dans des fichiers CSV locaux (US-08, US-11).
@@ -112,6 +114,7 @@ public class GestionnaireFichier {
     public List<Tache> chargerTaches(String cheminCible) throws IOException, FichierCorrompuException {
         File fichier = new File(cheminCible);
         List<Tache> liste = new ArrayList<>();
+        Set<Integer> idsVus = new HashSet<>();
 
         // Si le fichier n'existe pas, l'application démarre normalement avec une liste vide (US-09)
         if (!fichier.exists()) {
@@ -204,22 +207,19 @@ public class GestionnaireFichier {
                     throw new FichierCorrompuException("Ligne " + noLigne + " corrompue dans '" + cheminCible
                             + "' : statut inconnu '" + colonnes.get(4) + "'. Valeurs attendues : A_FAIRE, EN_COURS, TERMINEE.");
                 }
-        // US-10 : vérifier les identifiants dupliqués
-           for (Tache t : liste) {
-                  if (t.getId() == id) {
-                   throw new FichierCorrompuException(
-                       "Ligne " + noLigne
-                          + " : identifiant dupliqué : " + id
-                   );
-               }
-            }
+                // 6. Validation de l'unicité des identifiants (US-10, US-11)
+                // Contribution Serigne : Détection et signalement des identifiants dupliqués dans le fichier CSV.
+                // Optimisation collective : Utilisation d'un HashSet (recherche en O(1) au lieu de O(N^2)) et harmonisation du message d'erreur.
+                if (!idsVus.add(id)) {
+                    throw new FichierCorrompuException("Ligne " + noLigne + " corrompue dans '" + cheminCible
+                            + "' : identifiant dupliqué #" + id + ".");
+                }
 
-            liste.add(new Tache(id, titre, priorite, echeance, statut));
-               
-                    }
+                liste.add(new Tache(id, titre, priorite, echeance, statut));
             }
+        }
 
-     return liste;
+        return liste;
     }
 
     /**

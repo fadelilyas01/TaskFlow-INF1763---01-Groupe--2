@@ -131,6 +131,7 @@ Ce document présente le protocole de vérification du projet TaskFlow. Il déta
 #### US-10 : Continuité des identifiants (`serignefalloud079`)
 - [x] Après rechargement de tâches existantes (ex. IDs 1, 2, 5), la prochaine tâche créée reçoit l'ID 6 (strictement supérieur au max existant).
 - [x] Aucun conflit ou écrasement d'identifiant possible lors de cycles successifs de redémarrage.
+- [x] Détection des identifiants dupliqués dans le fichier CSV : levée immédiate d'une `FichierCorrompuException` pour préserver l'intégrité des données.
 
 #### US-12 : Signalement des échecs d'écriture (`Djela7`, `TSouleymane`)
 - [x] Si l'écriture sur le disque échoue (droits d'accès restreints, support protégé, chemin erroné), avertir explicitement l'utilisateur.
