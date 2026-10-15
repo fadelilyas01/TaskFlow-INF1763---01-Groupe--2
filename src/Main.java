@@ -1,5 +1,3 @@
-import java.util.List;
-
 /**
  * Point d'entrée principal de l'application TaskFlow.
  */
@@ -16,6 +14,31 @@ public class Main {
             int nbTaches = gestionnaireTaches.chargerAutomatiquement(gestionnaireFichier);
             if (nbTaches > 0) {
                 System.out.println("Données rechargées avec succès : " + nbTaches + " tâche(s) présente(s).");
+                
+int aFaire = 0;
+int enCours = 0;
+int terminees = 0;
+
+for (Tache t : gestionnaireTaches.getTaches()) {
+    switch (t.getStatut()) {
+        case A_FAIRE:
+            aFaire++;
+            break;
+        case EN_COURS:
+            enCours++;
+            break;
+        case TERMINEE:
+            terminees++;
+            break;
+    }
+}
+
+System.out.println("=== Résumé des tâches rechargées ===");
+System.out.println("À faire : " + aFaire);
+System.out.println("En cours : " + enCours);
+System.out.println("Terminées : " + terminees);
+System.out.println("Total : " + nbTaches);
+
             } else {
                 System.out.println("Aucune donnée préexistante : démarrage avec une liste de tâches vide.");
             }
