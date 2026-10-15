@@ -14,31 +14,7 @@ public class Main {
             int nbTaches = gestionnaireTaches.chargerAutomatiquement(gestionnaireFichier);
             if (nbTaches > 0) {
                 System.out.println("Données rechargées avec succès : " + nbTaches + " tâche(s) présente(s).");
-                
-int aFaire = 0;
-int enCours = 0;
-int terminees = 0;
-
-for (Tache t : gestionnaireTaches.getTaches()) {
-    switch (t.getStatut()) {
-        case A_FAIRE:
-            aFaire++;
-            break;
-        case EN_COURS:
-            enCours++;
-            break;
-        case TERMINEE:
-            terminees++;
-            break;
-    }
-}
-
-System.out.println("=== Résumé des tâches rechargées ===");
-System.out.println("À faire : " + aFaire);
-System.out.println("En cours : " + enCours);
-System.out.println("Terminées : " + terminees);
-System.out.println("Total : " + nbTaches);
-
+                afficherResumeTaches(gestionnaireTaches, nbTaches);
             } else {
                 System.out.println("Aucune donnée préexistante : démarrage avec une liste de tâches vide.");
             }
@@ -112,5 +88,38 @@ System.out.println("Total : " + nbTaches);
         System.out.println(" 9. Sauvegarder les tâches dans le fichier local");
         System.out.println(" 0. Quitter");
         System.out.println("-------------------------------------------------");
+    }
+
+    /**
+     * Affiche un résumé statistique des tâches rechargées selon leur statut (US-09).
+     * Contribution de Serigne Fallou : enrichissement visuel du démarrage de l'application.
+     *
+     * @param gestionnaireTaches le gestionnaire contenant les tâches rechargées.
+     * @param total              le nombre total de tâches rechargées.
+     */
+    private static void afficherResumeTaches(GestionnaireTaches gestionnaireTaches, int total) {
+        int aFaire = 0;
+        int enCours = 0;
+        int terminees = 0;
+
+        for (Tache t : gestionnaireTaches.getTaches()) {
+            switch (t.getStatut()) {
+                case A_FAIRE:
+                    aFaire++;
+                    break;
+                case EN_COURS:
+                    enCours++;
+                    break;
+                case TERMINEE:
+                    terminees++;
+                    break;
+            }
+        }
+
+        System.out.println("=== Résumé des tâches rechargées ===");
+        System.out.println("À faire   : " + aFaire);
+        System.out.println("En cours  : " + enCours);
+        System.out.println("Terminées : " + terminees);
+        System.out.println("Total     : " + total);
     }
 }

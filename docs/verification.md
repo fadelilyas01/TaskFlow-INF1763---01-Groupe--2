@@ -127,6 +127,7 @@ Ce document présente le protocole de vérification du projet TaskFlow. Il déta
 #### US-09 : Rechargement automatique (`serignefalloud079`)
 - [x] Au démarrage de l'application, les tâches du fichier `data/taches.csv` sont rechargées dans le gestionnaire.
 - [x] Si le fichier n'existe pas encore, démarrage silencieux avec 0 tâche sans lever d'exception.
+- [x] Affichage d'un résumé détaillé des tâches rechargées ventilé par statut (`À faire`, `En cours`, `Terminées`).
 
 #### US-10 : Continuité des identifiants (`serignefalloud079`)
 - [x] Après rechargement de tâches existantes (ex. IDs 1, 2, 5), la prochaine tâche créée reçoit l'ID 6 (strictement supérieur au max existant).

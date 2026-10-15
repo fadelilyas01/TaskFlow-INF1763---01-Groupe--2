@@ -95,6 +95,11 @@ Au lancement, le programme charge automatiquement les données depuis `data/tach
 
 ```text
 Données rechargées avec succès : 8 tâche(s) présente(s).
+=== Résumé des tâches rechargées ===
+À faire   : 3
+En cours  : 1
+Terminées : 4
+Total     : 8
 === TaskFlow démarré avec succès ===
 
 ----------------- Menu TaskFlow -----------------
