@@ -94,12 +94,12 @@ java -Dfile.encoding=UTF-8 -cp bin Main
 Au lancement, le programme charge automatiquement les données depuis `data/taches.csv` (US-09) et affiche le menu interactif :
 
 ```text
-Données rechargées avec succès : 8 tâche(s) présente(s).
+Données rechargées avec succès : 9 tâche(s) présente(s).
 === Résumé des tâches rechargées ===
-À faire   : 3
-En cours  : 1
-Terminées : 4
-Total     : 8
+À faire   : 2
+En cours  : 2
+Terminées : 5
+Total     : 9
 === TaskFlow démarré avec succès ===
 
 ----------------- Menu TaskFlow -----------------
@@ -122,16 +122,17 @@ Choisissez une option (0-9) :
 =========================================================================================
 ID     | STATUT       | PRIORITÉ   | ÉCHÉANCE     | TITRE
 -----------------------------------------------------------------------------------------
-#1     | TERMINEE     | NORMALE    | 2026-10-05   | Initialisation du dépôt et configuration du workflow Git
-#2     | TERMINEE     | ELEVEE     | 2026-10-06   | Modélisation des entités Tache et GestionnaireTaches
-#3     | TERMINEE     | ELEVEE     | 2026-10-07   | Implémentation du module de persistance CSV et gestion des erreurs
-#4     | TERMINEE     | NORMALE    | 2026-10-08   | Développement des flux interactifs de saisie utilisateur
-#5     | EN_COURS     | ELEVEE     | 2026-10-20   | Rédaction du dossier de vérification et assurance qualité
-#6     | A_FAIRE      | NORMALE    | 2026-10-22   | Préparation du support de présentation pour l'équipe
-#7     | A_FAIRE      | BASSE      | -            | Audit de robustesse aux entrées invalides et cas limites
-#8     | A_FAIRE      | ELEVEE     | 2026-10-25   | Validation finale et remise académique du projet TaskFlow
+#1     | TERMINEE     | NORMALE    | 2026-10-05   | Ajouter une tâche (titre seul)
+#2     | TERMINEE     | NORMALE    | 2026-10-06   | Ajouter une tâche (avec priorité)
+#3     | TERMINEE     | NORMALE    | 2026-10-07   | Ajouter une tâche (avec échéance)
+#4     | TERMINEE     | BASSE      | 2026-10-08   | Afficher la liste des tâches
+#5     | TERMINEE     | ELEVEE     | 2026-10-09   | Marquer une tâche comme terminée
+#6     | EN_COURS     | NORMALE    | 2026-10-20   | Modifier la priorité d'une tâche
+#7     | EN_COURS     | NORMALE    | 2026-10-22   | Modifier/attribuer l'échéance d'une tâche
+#8     | A_FAIRE      | BASSE      | -            | Retirer l'échéance d'une tâche
+#9     | A_FAIRE      | ELEVEE     | 2026-10-25   | Sauvegarder les tâches dans le fichier local
 =========================================================================================
-Total : 8 tâche(s) répertoriée(s).
+Total : 9 tâche(s) répertoriée(s).
 ```
 
 ---
