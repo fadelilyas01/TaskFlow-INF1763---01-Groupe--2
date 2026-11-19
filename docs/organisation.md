@@ -69,10 +69,44 @@ feat(us-XX): <description concise> (#<issue_id>)
 
 ---
 
-## 5. Planning des Itérations
+## 5. Planning des Itérations (Mini-Projet 1)
 - **Itération 1 (Fondations et Gestion des Tâches)** :
   - Socle modèle (`Tache.java`, `GestionnaireTaches.java`)
   - US-01, US-02, US-03, US-04
 - **Itération 2 (Édition avancée, Persistance et Robustesse)** :
   - US-05, US-06, US-07 (fait)
   - US-08 (fait), US-09, US-10, US-11 (fait), US-12
+
+---
+
+## 6. Mini-Projet 2 : Qualité du Code et Automatisation du Build
+
+### 6.1 Matrice de Répartition et Contribution Observable (5 Membres)
+
+Conformément à la section 7.2 du mandat du mini-projet 2, chaque membre est l'auteur d'au moins **une PR de refactoring (Volet A)** et d'au moins **une PR sur les volets B, C ou D**.
+
+| Membre | GitHub | Volet A : Refactoring (Code) | Volets B, C ou D (Build, Deps, Artefact) | Issues assignées | Statut |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Ilyas Fadel** | `fadelilyas01` | **Refactoring R1** (Séparation persistance CSV) & **R6** (Code dupliqué) | **Volet B** : Structure standard Maven, `pom.xml`, Wrapper | **#30**, **#40**, **#34** | À faire |
+| **Souleymane Traoré** | `TSouleymane` | **Refactoring R2** : Constantes, énumérations & valeurs magiques | **Volet C** : Journalisation d'entreprise SLF4J & Logback | **#31**, **#35** | À faire |
+| **Djela** | `Djela7` | **Refactoring R3** : Extraction de méthodes & découpage méthodes longues | **Volet C** : Export Excel Apache POI (US-13 & US-14) | **#32**, **#36** | À faire |
+| **Ygseven** | `ygseven` | **Refactoring R4** : Séparation responsabilités UI (Extract View) | **Volet C** : Unification logging POI (Log4j->SLF4J) & `docs/build.md` | **#33**, **#37** | À faire |
+| **Serigne Fallou** | `serignefalloud079` | **Filet de sécurité** (#29) & **Refactoring R5** (Renommage explicite) | **Volet D** : Packaging Fat-JAR (`maven-shade`), Release v1.1.0 & Vérifications | **#29**, **#39**, **#38** | À faire |
+
+### 6.2 Référentiel des Issues GitHub - Mini-Projet 2
+
+| N° Issue | Volet | Titre de l'Issue | Responsable | Branche dédiée |
+| :--- | :--- | :--- | :--- | :--- |
+| **#29** | Volet A | Filet de sécurité avant refactoring et scénarios rejouables | `serignefalloud079` | `feature/securite-scenarios-rejouables` |
+| **#30** | Volet A | Refactoring R1 : Séparation de la persistance CSV et logique métier | `fadelilyas01` | `refactor/R1-separation-persistance-csv` |
+| **#31** | Volet A | Refactoring R2 : Élimination des chaînes et valeurs magiques | `TSouleymane` | `refactor/R2-constantes-et-valeurs-magiques` |
+| **#32** | Volet A | Refactoring R3 : Extraction de méthodes et découpage méthodes longues | `Djela7` | `refactor/R3-extraction-methodes-longues` |
+| **#33** | Volet A | Refactoring R4 : Séparation des responsabilités : extraction vue console | `ygseven` | `refactor/R4-extraction-vue-console` |
+| **#39** | Volet A | Refactoring R5 : Renommage explicite des identificateurs et méthodes | `serignefalloud079` | `refactor/R5-renommage-explicite` |
+| **#40** | Volet A | Refactoring R6 : Élimination du code dupliqué pour la validation de tâches | `fadelilyas01` | `refactor/R6-elimination-code-duplique` |
+| **#34** | Volet B | Adoption de la structure standard Maven, pom.xml et Maven Wrapper | `fadelilyas01` | `feature/maven-migration-structure` |
+| **#35** | Volet C | Journalisation d'entreprise avec SLF4J et Logback | `TSouleymane` | `feature/journalisation-slf4j-logback` |
+| **#36** | Volet C | Export Excel avec Apache POI (US-13 & US-14) | `Djela7` | `feature/export-excel-apache-poi` |
+| **#37** | Volet C | Unification du logging POI (Pont Log4j-SLF4J) et analyse dépendances | `ygseven` | `feature/unification-logs-poi-build-doc` |
+| **#38** | Volet D | Packaging Fat-JAR exécutable, Release GitHub v1.1.0 et vérifications | `serignefalloud079` | `feature/fatjar-release-et-verifications` |
+

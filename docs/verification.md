@@ -140,5 +140,24 @@ Ce document présente le protocole de vérification du projet TaskFlow. Il déta
 
 ---
 
-## 4. Synthèse Globale de Validation
-Toutes les **12 User Stories** du projet TaskFlow ont été implémentées, testées selon la grille d'acceptation et intégrées avec succès dans la branche principale `main` via des Pull Requests unitaires dédiées. L'application dispose d'un menu console interactif complet et robuste permettant de manipuler l'ensemble des cas d'usage avec persistance des données.
+## 4. Synthèse Globale de Validation (Mini-Projet 1)
+Toutes les **12 User Stories** du projet TaskFlow ont été implémentées, testées selon la grille d'acceptation et intégrées avec succès dans la branche principale `main` via des Pull Requests unitaires dédiées.
+
+---
+
+## 5. Vérifications du Mini-Projet 2 : Qualité du Code, Build & Dépendances
+
+Conformément à la section 8 du mandat du mini-projet 2, la couverture minimale des vérifications comporte 9 scénarios explicites :
+
+| N° | Scénario | Données utilisées | Résultat attendu | Résultat observé | Conclusion |
+| :---: | :--- | :--- | :--- | :--- | :---: |
+| **1** | **Non-régression** | Tous les scénarios de `verification/scenarios/` | Sortie strictement identique à la référence `v1.0.0` (`diff` vide) après chaque refactoring et à la livraison. | En attente de rejeu final | À valider |
+| **2** | **Données v1.0.0** | Fichier `verification/donnees/taches_v1.0.0.csv` | Le fichier généré sous v1.0.0 est rechargé intégralement sans perte ni altération. | En attente | À valider |
+| **3** | **Construction clone neuf** | Dépôt cloné dans un dossier vierge temporaire | `./mvnw clean package` réussit sans installation préalable de Maven ; le JAR est produit. | En attente | À valider |
+| **4** | **JAR de la release** | Fichier `.jar` téléchargé depuis la release GitHub | L'application démarre et s'exécute correctement avec la commande `java -jar ...` avec seulement Java installé. | En attente | À valider |
+| **5** | **Export nominal Excel** | Liste de tâches avec titres, échéances et priorités diverses | Le fichier `.xlsx` s'ouvre dans Excel/LibreOffice avec la ligne d'en-tête et toutes les tâches. | En attente | À valider |
+| **6** | **Export liste vide** | Liste de 0 tâche | Le comportement documenté est respecté (message clair ou fichier avec en-têtes seuls). | En attente | À valider |
+| **7** | **Échec d'export** | Dossier inexistant ou fichier verrouillé sous Windows | Message d'erreur explicite à l'écran, journalisation `ERROR` avec exception, aucun succès annoncé. | En attente | À valider |
+| **8** | **Journalisation (logs)** | Événements applicatifs (démarrage, arrêt, saisies, erreurs) | Événements consignés dans `logs/taskflow.log` selon la section 5.1, sans donnée personnelle ; console propre. | En attente | À valider |
+| **9** | **Message Log4j** | Export Excel avec Apache POI | Plus aucun avertissement Log4j n'apparaît dans la console lors de l'export (pont `log4j-to-slf4j` actif). | En attente | À valider |
+
