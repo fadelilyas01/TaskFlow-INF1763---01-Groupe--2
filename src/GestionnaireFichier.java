@@ -7,27 +7,21 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 /**
- * Gère la persistance des données de l'application dans des fichiers CSV locaux (US-08, US-11).
+ * Gère les entrées/sorties physiques des fichiers de l'application (US-08, US-11).
+ * La logique de sérialisation et désérialisation CSV est déléguée à {@link TaskCsvSerializer}
+ * (Refactoring R1 : Séparation de la persistance CSV et de la logique métier).
  */
 public class GestionnaireFichier {
 
     public static final String CHEMIN_PAR_DEFAUT = "data/taches.csv";
-    public static final String SEPARATEUR_CSV = ",";
-    public static final String ENTETE_CSV = "id,titre,priorite,echeance,statut";
-
-    private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter
-            .ofPattern("uuuu-MM-dd")
-            .withResolverStyle(ResolverStyle.STRICT);
+    public static final String SEPARATEUR_CSV = TaskCsvSerializer.SEPARATEUR_CSV;
+    public static final String ENTETE_CSV = TaskCsvSerializer.ENTETE_CSV;
 
     private final String cheminFichier;
 
@@ -79,10 +73,10 @@ public class GestionnaireFichier {
             writer.write(ENTETE_CSV);
             writer.newLine();
 
-            // Écriture de chaque tâche
+            // Écriture de chaque tâche via le sérialiseur dédié (R1)
             if (taches != null) {
                 for (Tache tache : taches) {
-                    writer.write(tacheVersLigneCsv(tache));
+                    writer.write(TaskCsvSerializer.tacheVersLigneCsv(tache));
                     writer.newLine();
                 }
             }
@@ -152,70 +146,9 @@ public class GestionnaireFichier {
                     continue; // ligne vide tolérée
                 }
 
-                List<String> colonnes = parserLigneCsv(ligne);
-                if (colonnes.size() != 5) {
-                    throw new FichierCorrompuException("Ligne " + noLigne + " mal formée dans '" + cheminCible
-                            + "' : attendu 5 colonnes, trouvé " + colonnes.size() + " colonne(s). Ligne : [" + ligne + "]");
-                }
-
-                // 1. Validation de l'identifiant (id)
-                int id;
-                try {
-                    id = Integer.parseInt(colonnes.get(0).trim());
-                    if (id <= 0) {
-                        throw new FichierCorrompuException("Ligne " + noLigne + " corrompue dans '" + cheminCible
-                                + "' : l'identifiant doit être un entier strictement positif, reçu : " + colonnes.get(0));
-                    }
-                } catch (NumberFormatException e) {
-                    throw new FichierCorrompuException("Ligne " + noLigne + " corrompue dans '" + cheminCible
-                            + "' : identifiant non numérique '" + colonnes.get(0) + "'.");
-                }
-
-                // 2. Validation du titre
-                String titre = colonnes.get(1);
-                if (titre == null || titre.trim().isEmpty()) {
-                    throw new FichierCorrompuException("Ligne " + noLigne + " corrompue dans '" + cheminCible
-                            + "' : le titre ne peut pas être vide.");
-                }
-
-                // 3. Validation de la priorité
-                Tache.Priorite priorite;
-                try {
-                    priorite = Tache.Priorite.valueOf(colonnes.get(2).trim().toUpperCase());
-                } catch (IllegalArgumentException e) {
-                    throw new FichierCorrompuException("Ligne " + noLigne + " corrompue dans '" + cheminCible
-                            + "' : priorité inconnue '" + colonnes.get(2) + "'. Valeurs attendues : BASSE, NORMALE, ELEVEE.");
-                }
-
-                // 4. Validation de l'échéance (optionnelle mais strictement validée si présente)
-                String echeanceStr = colonnes.get(3).trim();
-                LocalDate echeance = null;
-                if (!echeanceStr.isEmpty()) {
-                    try {
-                        echeance = LocalDate.parse(echeanceStr, FORMAT_DATE);
-                    } catch (DateTimeParseException e) {
-                        throw new FichierCorrompuException("Ligne " + noLigne + " corrompue dans '" + cheminCible
-                                + "' : échéance invalide '" + echeanceStr + "' (format AAAA-MM-JJ attendu).");
-                    }
-                }
-
-                // 5. Validation du statut
-                Tache.Statut statut;
-                try {
-                    statut = Tache.Statut.valueOf(colonnes.get(4).trim().toUpperCase());
-                } catch (IllegalArgumentException e) {
-                    throw new FichierCorrompuException("Ligne " + noLigne + " corrompue dans '" + cheminCible
-                            + "' : statut inconnu '" + colonnes.get(4) + "'. Valeurs attendues : A_FAIRE, EN_COURS, TERMINEE.");
-                }
-                // 6. Validation de l'unicité des identifiants (US-10, US-11)
-                // Contribution Serigne : Détection et signalement des identifiants dupliqués dans le fichier CSV.
-                // Optimisation collective : Utilisation d'un HashSet (recherche en O(1) au lieu de O(N^2)) et harmonisation du message d'erreur.
-                if (!idsVus.add(id)) {
-                    throw new FichierCorrompuException("Ligne " + noLigne + " corrompue dans '" + cheminCible
-                            + "' : identifiant dupliqué #" + id + ".");
-                }
-
-                liste.add(new Tache(id, titre, priorite, echeance, statut));
+                // Délégation du parsing et de la validation à TaskCsvSerializer (R1)
+                Tache tache = TaskCsvSerializer.parserLigneVersTache(ligne, noLigne, cheminCible, idsVus);
+                liste.add(tache);
             }
         }
 
@@ -223,60 +156,16 @@ public class GestionnaireFichier {
     }
 
     /**
-     * Découpe une ligne CSV en respectant les guillemets RFC 4180.
+     * Méthode de compatibilité déléguant à {@link TaskCsvSerializer#parserLigneCsv(String)}.
      */
     public List<String> parserLigneCsv(String ligne) {
-        List<String> tokens = new ArrayList<>();
-        StringBuilder sb = new StringBuilder();
-        boolean inQuotes = false;
-
-        for (int i = 0; i < ligne.length(); i++) {
-            char c = ligne.charAt(i);
-            if (c == '\"') {
-                if (inQuotes && i + 1 < ligne.length() && ligne.charAt(i + 1) == '\"') {
-                    sb.append('\"');
-                    i++; // Sauter le guillemet échappé
-                } else {
-                    inQuotes = !inQuotes;
-                }
-            } else if (c == ',' && !inQuotes) {
-                tokens.add(sb.toString());
-                sb.setLength(0);
-            } else {
-                sb.append(c);
-            }
-        }
-        tokens.add(sb.toString());
-        return tokens;
+        return TaskCsvSerializer.parserLigneCsv(ligne);
     }
 
     /**
-     * Convertit une tâche en ligne CSV conforme (US-08).
-     * Format : id,titre,priorite,echeance,statut
-     *
-     * @param tache la tâche à formater.
-     * @return la ligne CSV correspondante.
+     * Méthode de compatibilité déléguant à {@link TaskCsvSerializer#tacheVersLigneCsv(Tache)}.
      */
     public String tacheVersLigneCsv(Tache tache) {
-        String echeanceStr = (tache.getEcheance() != null) ? tache.getEcheance().toString() : "";
-        String titreEchappe = echapperChampCsv(tache.getTitre());
-        return tache.getId() + SEPARATEUR_CSV
-                + titreEchappe + SEPARATEUR_CSV
-                + tache.getPriorite().name() + SEPARATEUR_CSV
-                + echeanceStr + SEPARATEUR_CSV
-                + tache.getStatut().name();
-    }
-
-    /**
-     * Échappe un champ pour le format CSV selon la RFC 4180.
-     */
-    private String echapperChampCsv(String texte) {
-        if (texte == null) {
-            return "";
-        }
-        if (texte.contains("\"") || texte.contains(",") || texte.contains("\n") || texte.contains("\r")) {
-            return "\"" + texte.replace("\"", "\"\"") + "\"";
-        }
-        return texte;
+        return TaskCsvSerializer.tacheVersLigneCsv(tache);
     }
 }

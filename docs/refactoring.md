@@ -87,7 +87,7 @@ Au moins 6 mauvaises odeurs réparties sur au moins 4 types différents :
 
 | Identifiant | Type d'odeur | Emplacement (commit v1.0.0) | Pourquoi c'est gênant (Conséquence concrète) | Refactoring prévu | PR associée |
 | :---: | :--- | :--- | :--- | :--- | :--- |
-| **R1** | Couplage fort & Faible cohésion | `GestionnaireFichier.java`, `GestionnaireTaches.java` | La persistance CSV est imbriquée avec la logique métier du domaine, compliquant les tests et l'évolution. | Extract Class (`TaskCsvSerializer`) | PR #... |
+| **R1** | Couplage fort & Faible cohésion | `GestionnaireFichier.java`, `GestionnaireTaches.java` | La persistance CSV est imbriquée avec la logique métier du domaine, compliquant les tests et l'évolution. | Extract Class (`TaskCsvSerializer`) | PR #44 |
 | **R2** | Chaînes et nombres magiques | `Tache.java`, `SaisieUtilisateur.java`, `Main.java` | Formats de dates `"yyyy-MM-dd"`, délimiteurs et libellés dupliqués en dur avec risques d'incohérences. | Replace Magic with Constant / Enum | PR #... |
 | **R3** | Méthodes trop longues | `SaisieUtilisateur.java` | Boucles de saisie, gestion des erreurs et conversions regroupées dans des méthodes denses. | Extract Method | PR #... |
 | **R4** | Responsabilités mélangées | `Main.java`, `SaisieUtilisateur.java` | Multiples `System.out.println` éparpillés au lieu d'une interface de présentation unifiée. | Extract Class (`VueConsole`) | PR #... |
@@ -101,16 +101,36 @@ Au moins 6 mauvaises odeurs réparties sur au moins 4 types différents :
 *(Chaque extrait documente le code avant, le code après, le lien vers la PR correspondante et ce que le changement facilite pour la suite).*
 
 ### 3.1 Refactoring R1 — Séparation de la persistance CSV
-- **Lien vers la Pull Request :** PR #...
+- **Lien vers la Pull Request :** PR #44
 - **Avant :**
 ```java
-// Extrait du code v1.0.0 avant refactoring
+// Dans GestionnaireFichier.java (v1.0.0) : E/S disque mélangées avec sérialisation/désérialisation CSV
+public void sauvegarderTaches(List<Tache> taches, String cheminCible) throws IOException {
+    // ...
+    for (Tache tache : taches) {
+        writer.write(tacheVersLigneCsv(tache));
+        writer.newLine();
+    }
+}
+
+public List<String> parserLigneCsv(String ligne) { /* parsing RFC 4180 dans la classe fichier */ }
+public String tacheVersLigneCsv(Tache tache) { /* conversion tâche -> chaîne CSV */ }
 ```
 - **Après :**
 ```java
-// Extrait du code après extraction de classe
+// Classe dédiée TaskCsvSerializer.java à responsabilité unique :
+public final class TaskCsvSerializer {
+    public static String tacheVersLigneCsv(Tache tache) { ... }
+    public static Tache parserLigneVersTache(String ligne, int noLigne, String cheminFichier, Set<Integer> idsVus) throws FichierCorrompuException { ... }
+    public static List<String> parserLigneCsv(String ligne) { ... }
+    public static String echapperChampCsv(String texte) { ... }
+}
+
+// Dans GestionnaireFichier.java : délégation pure
+writer.write(TaskCsvSerializer.tacheVersLigneCsv(tache));
+Tache tache = TaskCsvSerializer.parserLigneVersTache(ligne, noLigne, cheminCible, idsVus);
 ```
-- **Ce que le changement facilite pour la suite :** Permet d'isoler le format de stockage (CSV, JSON, base de données) sans modifier la logique métier.
+- **Ce que le changement facilite pour la suite :** Permet d'isoler le format de stockage (CSV, JSON, base de données) sans modifier la logique métier ni la gestion des fichiers sur disque.
 
 ---
 
