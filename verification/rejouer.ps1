@@ -156,9 +156,13 @@ $sources = @(
                 $utf8
             )
 
+            # Normalisation des fins de ligne pour robustesse multi-plateformes (CRLF / LF)
+            $attenduNormalise = ($attendu -replace "\r\n", "`n").TrimEnd()
+            $sortieNormalise = ($sortie -replace "\r\n", "`n").TrimEnd()
+
             if ([string]::Equals(
-                $attendu,
-                $sortie,
+                $attenduNormalise,
+                $sortieNormalise,
                 [System.StringComparison]::Ordinal
             )) {
                 Write-Host "REUSSI : sorties identiques." -ForegroundColor Green
@@ -168,9 +172,9 @@ $sources = @(
                 Write-Host "ECHEC : sorties differentes." -ForegroundColor Red
 
                 Compare-Object `
-                    ($attendu -split "`r?`n") `
-                    ($sortie -split "`r?`n") |
-                    Format-Table -AutoSize
+                    ($attenduNormalise -split "`n") `
+                    ($sortieNormalise -split "`n") |
+                    Out-String | Write-Host
 
                 $echecs++
             }
