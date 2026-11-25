@@ -101,6 +101,21 @@ public class GestionnaireTaches {
     }
 
     /**
+     * Recherche une tâche par son identifiant et valide son existence (Refactoring R6 : Unify Validation).
+     *
+     * @param id identifiant de la tâche recherchée.
+     * @return la tâche trouvée.
+     * @throws IllegalArgumentException si aucune tâche n'est trouvée avec cet identifiant.
+     */
+    public Tache validerTacheExistante(int id) {
+        Tache tache = trouverTacheParId(id);
+        if (tache == null) {
+            throw new IllegalArgumentException("Aucune tâche trouvée avec l'identifiant #" + id + ".");
+        }
+        return tache;
+    }
+
+    /**
      * Résultat du marquage d'une tâche comme terminée (US-04).
      */
     public enum ResultatMarquageTerminee {
