@@ -44,7 +44,7 @@ else {
 }
 
 $sources = @(
-    Get-ChildItem $dossierSources -Filter "*.java" |
+    Get-ChildItem $dossierSources -Filter "*.java" -Recurse |
         ForEach-Object { $_.FullName }
 )
 
@@ -89,11 +89,13 @@ $sources = @(
         New-Item -ItemType Directory -Force $dossierTest |
             Out-Null
 
+        $classePrincipale = if (Test-Path (Join-Path $dossierClasses "ca\inf1763\taskflow\Main.class")) { "ca.inf1763.taskflow.Main" } else { "Main" }
+
         $processInfo = New-Object System.Diagnostics.ProcessStartInfo
         $processInfo.FileName = "java"
         $processInfo.Arguments = (
             '-Dfile.encoding=UTF-8 -cp "' +
-            $dossierClasses + '" Main'
+            $dossierClasses + '" ' + $classePrincipale
         )
 
         $processInfo.WorkingDirectory = $dossierTest

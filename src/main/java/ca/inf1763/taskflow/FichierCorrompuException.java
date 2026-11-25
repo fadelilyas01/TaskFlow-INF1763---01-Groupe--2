@@ -1,3 +1,5 @@
+package ca.inf1763.taskflow;
+
 /**
  * Exception levée lorsqu'un fichier de données est corrompu, mal formé ou illisible (US-11).
  */

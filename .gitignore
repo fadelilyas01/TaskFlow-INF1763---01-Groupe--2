@@ -3,6 +3,7 @@
 bin/
 out/
 target/
+logs/
 
 # Environnements de développement (IDE)
 .idea/
