@@ -1,0 +1,25 @@
+
+Scénario 03 - Détection des identifiants dupliqués
+
+Objectif :
+Vérifier que TaskFlow refuse un fichier CSV contenant
+deux tâches avec le même identifiant.
+
+Données de test :
+verification/donnees/taches_doublons.csv
+
+Étapes :
+1. Préparer une copie isolée du fichier CSV.
+2. Lancer TaskFlow avec cette copie.
+3. Vérifier le message d'erreur.
+4. Vérifier que le démarrage est interrompu.
+
+Résultat attendu :
+- Le doublon #1 est détecté.
+- Le programme indique la ligne 3.
+- Le démarrage est interrompu.
+- Les données du projet principal restent intactes.
+
+Résultat observé :
+SUCCÈS - Identifiant dupliqué #1 détecté à la ligne 3.
+Le programme a interrompu le démarrage.

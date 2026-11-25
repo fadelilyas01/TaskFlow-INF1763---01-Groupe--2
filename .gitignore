@@ -18,3 +18,5 @@ Thumbs.db
 *.tmp
 /verification/execution/
 /verification/execution-auto/
+/verification/test-doublons/
+/verification/execution-auto-doublons/
