@@ -1,3 +1,5 @@
+package ca.inf1763.taskflow;
+
 /**
  * Point d'entrée principal de l'application TaskFlow.
  */
