@@ -175,40 +175,65 @@ public class SaisieUtilisateur {
     }
 
     /**
+     * Demande et valide l'identifiant d'une tâche existante de manière interactive (Refactoring R6 : Unify Validation).
+     * Centralise la gestion de l'annulation, le contrôle du format numérique et la recherche de la tâche.
+     *
+     * @param gestionnaire  le gestionnaire de tâches.
+     * @param messagePrompt le message affiché à l'utilisateur pour demander l'identifiant.
+     * @return la tâche trouvée, ou null en cas d'annulation, de format invalide ou d'identifiant introuvable.
+     */
+    public Tache demanderEtValiderTacheExistante(GestionnaireTaches gestionnaire, String messagePrompt) {
+        System.out.print(messagePrompt);
+        String saisie = scanner.nextLine();
+
+        if (estAnnulation(saisie)) {
+            System.out.println("Opération annulée.");
+            return null;
+        }
+
+        int id;
+        try {
+            id = Integer.parseInt(saisie.trim());
+        } catch (NumberFormatException e) {
+            System.out.println("Erreur : L'identifiant doit être un entier numérique valide.");
+            return null;
+        }
+
+        Tache tache = gestionnaire.trouverTacheParId(id);
+        if (tache == null) {
+            System.out.println("Erreur : Aucune tâche trouvée avec l'identifiant #" + id + ".");
+            return null;
+        }
+
+        return tache;
+    }
+
+    /**
      * Permet à l'utilisateur de marquer une tâche comme terminée de manière interactive (US-04).
      *
      * @param gestionnaire le gestionnaire de tâches.
      * @return true si le statut a été mis à jour ou si elle était déjà terminée, false en cas d'erreur ou d'annulation.
      */
     public boolean marquerTermineeInteractive(GestionnaireTaches gestionnaire) {
-        System.out.print("Entrez l'identifiant de la tâche à marquer comme terminée (ou \"annuler\") : ");
-        String saisie = scanner.nextLine();
-
-        if (estAnnulation(saisie)) {
-            System.out.println("Opération annulée.");
+        Tache tache = demanderEtValiderTacheExistante(gestionnaire,
+                "Entrez l'identifiant de la tâche à marquer comme terminée (ou \"annuler\") : ");
+        if (tache == null) {
             return false;
         }
 
-        try {
-            int id = Integer.parseInt(saisie.trim());
-            Tache tache = gestionnaire.trouverTacheParId(id);
-
-            GestionnaireTaches.ResultatMarquageTerminee resultat = gestionnaire.marquerTerminee(id);
-            switch (resultat) {
-                case SUCCES:
-                    System.out.println("Succès : La tâche #" + id + " (\"" + tache.getTitre() + "\") a été marquée comme terminée.");
-                    return true;
-                case DEJA_TERMINEE:
-                    System.out.println("Information : La tâche #" + id + " (\"" + tache.getTitre() + "\") est déjà marquée comme terminée.");
-                    return true;
-                case INTROUVABLE:
-                default:
-                    System.out.println("Erreur : Aucune tâche trouvée avec l'identifiant #" + id + ".");
-                    return false;
-            }
-        } catch (NumberFormatException e) {
-            System.out.println("Erreur : L'identifiant doit être un entier numérique valide.");
-            return false;
+        int id = tache.getId();
+        GestionnaireTaches.ResultatMarquageTerminee resultat = gestionnaire.marquerTerminee(id);
+        switch (resultat) {
+            case SUCCES:
+                System.out.println("Succès : La tâche #" + id + " (\"" + tache.getTitre() + "\") a été marquée comme terminée.");
+                return true;
+            case DEJA_TERMINEE:
+                System.out.println("Information : La tâche #" + id + " (\"" + tache.getTitre() + "\") est déjà marquée comme terminée.");
+                return true;
+            case INTROUVABLE:
+            default:
+                System.out.println("Erreur : Aucune tâche trouvée avec l'identifiant #" + id + ".");
+                return false;
         }
     }
 
@@ -219,38 +244,24 @@ public class SaisieUtilisateur {
      * @return true si l'échéance a été retirée avec succès, false sinon.
      */
     public boolean retirerEcheanceInteractive(GestionnaireTaches gestionnaire) {
-        System.out.print("Entrez l'identifiant de la tâche pour retirer son échéance (ou \"annuler\") : ");
-        String saisie = scanner.nextLine();
-
-        if (estAnnulation(saisie)) {
-            System.out.println("Opération annulée.");
+        Tache tache = demanderEtValiderTacheExistante(gestionnaire,
+                "Entrez l'identifiant de la tâche pour retirer son échéance (ou \"annuler\") : ");
+        if (tache == null) {
             return false;
         }
 
-        try {
-            int id = Integer.parseInt(saisie.trim());
-            Tache tache = gestionnaire.trouverTacheParId(id);
-
-            if (tache == null) {
-                System.out.println("Erreur : Aucune tâche trouvée avec l'identifiant #" + id + ".");
-                return false;
-            }
-
-            if (tache.getEcheance() == null) {
-                System.out.println("Information : La tâche #" + id + " n'avait déjà aucune échéance.");
-                return true;
-            }
-
-            boolean succes = gestionnaire.retirerEcheance(id);
-            if (succes) {
-                System.out.println("Succès : L'échéance de la tâche #" + id + " (\"" + tache.getTitre() + "\") a été retirée avec succès.");
-                return true;
-            }
-            return false;
-        } catch (NumberFormatException e) {
-            System.out.println("Erreur : L'identifiant doit être un entier numérique valide.");
-            return false;
+        int id = tache.getId();
+        if (tache.getEcheance() == null) {
+            System.out.println("Information : La tâche #" + id + " n'avait déjà aucune échéance.");
+            return true;
         }
+
+        boolean succes = gestionnaire.retirerEcheance(id);
+        if (succes) {
+            System.out.println("Succès : L'échéance de la tâche #" + id + " (\"" + tache.getTitre() + "\") a été retirée avec succès.");
+            return true;
+        }
+        return false;
     }
 
     /**
@@ -260,28 +271,13 @@ public class SaisieUtilisateur {
      * @return true si la priorité a été modifiée avec succès, false sinon.
      */
     public boolean modifierPrioriteInteractive(GestionnaireTaches gestionnaire) {
-        System.out.print("Entrez l'identifiant de la tâche pour modifier sa priorité (ou \"annuler\") : ");
-        String saisieId = scanner.nextLine();
-
-        if (estAnnulation(saisieId)) {
-            System.out.println("Opération annulée.");
-            return false;
-        }
-
-        int id;
-        try {
-            id = Integer.parseInt(saisieId.trim());
-        } catch (NumberFormatException e) {
-            System.out.println("Erreur : L'identifiant doit être un entier numérique valide.");
-            return false;
-        }
-
-        Tache tache = gestionnaire.trouverTacheParId(id);
+        Tache tache = demanderEtValiderTacheExistante(gestionnaire,
+                "Entrez l'identifiant de la tâche pour modifier sa priorité (ou \"annuler\") : ");
         if (tache == null) {
-            System.out.println("Erreur : Aucune tâche trouvée avec l'identifiant #" + id + ".");
             return false;
         }
 
+        int id = tache.getId();
         System.out.println("Tâche sélectionnée : #" + id + " (\"" + tache.getTitre() + "\") - Priorité actuelle : " + tache.getPriorite());
         Tache.Priorite nouvellePriorite = demanderPriorite();
         if (nouvellePriorite == null) {
@@ -306,28 +302,13 @@ public class SaisieUtilisateur {
      * @return true si l'échéance a été mise à jour avec succès, false sinon.
      */
     public boolean modifierEcheanceInteractive(GestionnaireTaches gestionnaire) {
-        System.out.print("Entrez l'identifiant de la tâche pour attribuer/modifier son échéance (ou \"annuler\") : ");
-        String saisieId = scanner.nextLine();
-
-        if (estAnnulation(saisieId)) {
-            System.out.println("Opération annulée.");
-            return false;
-        }
-
-        int id;
-        try {
-            id = Integer.parseInt(saisieId.trim());
-        } catch (NumberFormatException e) {
-            System.out.println("Erreur : L'identifiant doit être un entier numérique valide.");
-            return false;
-        }
-
-        Tache tache = gestionnaire.trouverTacheParId(id);
+        Tache tache = demanderEtValiderTacheExistante(gestionnaire,
+                "Entrez l'identifiant de la tâche pour attribuer/modifier son échéance (ou \"annuler\") : ");
         if (tache == null) {
-            System.out.println("Erreur : Aucune tâche trouvée avec l'identifiant #" + id + ".");
             return false;
         }
 
+        int id = tache.getId();
         String echeanceActuelle = (tache.getEcheance() != null) ? tache.getEcheance().toString() : "aucune";
         System.out.println("Tâche sélectionnée : #" + id + " (\"" + tache.getTitre() + "\") - Échéance actuelle : " + echeanceActuelle);
 

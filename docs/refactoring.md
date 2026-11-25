@@ -92,7 +92,7 @@ Au moins 6 mauvaises odeurs réparties sur au moins 4 types différents :
 | **R3** | Méthodes trop longues | `SaisieUtilisateur.java` | Boucles de saisie, gestion des erreurs et conversions regroupées dans des méthodes denses. | Extract Method | PR #... |
 | **R4** | Responsabilités mélangées | `Main.java`, `SaisieUtilisateur.java` | Multiples `System.out.println` éparpillés au lieu d'une interface de présentation unifiée. | Extract Class (`VueConsole`) | PR #... |
 | **R5** | Noms mystérieux | `GestionnaireTaches.java`, `Tache.java` | Identificateurs à une lettre ou paramètres ambigus nuisant à la compréhension immédiate. | Rename | PR #... |
-| **R6** | Code dupliqué | `GestionnaireTaches.java`, `SaisieUtilisateur.java` | Logique de validation d'existence et de recherche de tâche répétée dans plusieurs méthodes. | Extract Method / Unify Validation | PR #... |
+| **R6** | Code dupliqué | `GestionnaireTaches.java`, `SaisieUtilisateur.java` | Logique de validation d'existence et de recherche de tâche répétée dans plusieurs méthodes. | Extract Method / Unify Validation | PR #45 |
 
 ---
 
@@ -173,3 +173,41 @@ Tache tache = TaskCsvSerializer.parserLigneVersTache(ligne, noLigne, cheminCible
 // Appel via une classe Vue dédiée
 ```
 - **Ce que le changement facilite pour la suite :** Prépare l'application à un découplage complet entre l'IHM et le modèle.
+
+---
+
+### 3.6 Refactoring R6 — Élimination du code dupliqué
+- **Lien vers la Pull Request :** PR #45
+- **Avant :**
+```java
+// Dans SaisieUtilisateur.java : blocs répétés à l'identique dans marquerTerminee, retirerEcheance, modifierPriorite, modifierEcheance
+System.out.print("Entrez l'identifiant... : ");
+String saisie = scanner.nextLine();
+if (estAnnulation(saisie)) { return false; }
+int id = Integer.parseInt(saisie.trim());
+Tache tache = gestionnaire.trouverTacheParId(id);
+if (tache == null) { System.out.println("Erreur : Aucune tâche trouvée..."); return false; }
+```
+- **Après :**
+```java
+// Méthode helper unifiée dans SaisieUtilisateur.java :
+public Tache demanderEtValiderTacheExistante(GestionnaireTaches gestionnaire, String messagePrompt) {
+    System.out.print(messagePrompt);
+    String saisie = scanner.nextLine();
+    if (estAnnulation(saisie)) { System.out.println("Opération annulée."); return null; }
+    try {
+        int id = Integer.parseInt(saisie.trim());
+        Tache tache = gestionnaire.trouverTacheParId(id);
+        if (tache == null) { System.out.println("Erreur : Aucune tâche trouvée avec l'identifiant #" + id + "."); return null; }
+        return tache;
+    } catch (NumberFormatException e) {
+        System.out.println("Erreur : L'identifiant doit être un entier numérique valide.");
+        return null;
+    }
+}
+
+// Méthode de validation unifiée dans GestionnaireTaches.java :
+public Tache validerTacheExistante(int id) { ... }
+```
+- **Ce que le changement facilite pour la suite :** Réduit de plus de 80 lignes le code redondant, centralise le traitement des erreurs de saisie d'identifiants et simplifie l'ajout de nouvelles opérations interactives.
+
