@@ -1,0 +1,45 @@
+Aucune donn�e pr�existante : d�marrage avec une liste de t�ches vide.
+=== TaskFlow d�marr� avec succ�s ===
+
+----------------- Menu TaskFlow -----------------
+ 1. Ajouter une t�che (titre seul)
+ 2. Ajouter une t�che (avec priorit�)
+ 3. Ajouter une t�che (avec �ch�ance)
+ 4. Afficher la liste des t�ches
+ 5. Marquer une t�che comme termin�e
+ 6. Modifier la priorit� d'une t�che
+ 7. Modifier/attribuer l'�ch�ance d'une t�che
+ 8. Retirer l'�ch�ance d'une t�che
+ 9. Sauvegarder les t�ches dans le fichier local
+ 0. Quitter
+-------------------------------------------------
+Choisissez une option (0-9) : Option invalide. Veuillez saisir un chiffre entre 0 et 9.
+
+----------------- Menu TaskFlow -----------------
+ 1. Ajouter une t�che (titre seul)
+ 2. Ajouter une t�che (avec priorit�)
+ 3. Ajouter une t�che (avec �ch�ance)
+ 4. Afficher la liste des t�ches
+ 5. Marquer une t�che comme termin�e
+ 6. Modifier la priorit� d'une t�che
+ 7. Modifier/attribuer l'�ch�ance d'une t�che
+ 8. Retirer l'�ch�ance d'une t�che
+ 9. Sauvegarder les t�ches dans le fichier local
+ 0. Quitter
+-------------------------------------------------
+Choisissez une option (0-9) : Option invalide. Veuillez saisir un chiffre entre 0 et 9.
+
+----------------- Menu TaskFlow -----------------
+ 1. Ajouter une t�che (titre seul)
+ 2. Ajouter une t�che (avec priorit�)
+ 3. Ajouter une t�che (avec �ch�ance)
+ 4. Afficher la liste des t�ches
+ 5. Marquer une t�che comme termin�e
+ 6. Modifier la priorit� d'une t�che
+ 7. Modifier/attribuer l'�ch�ance d'une t�che
+ 8. Retirer l'�ch�ance d'une t�che
+ 9. Sauvegarder les t�ches dans le fichier local
+ 0. Quitter
+-------------------------------------------------
+Choisissez une option (0-9) : 
+Merci d'avoir utilis� TaskFlow. Au revoir !

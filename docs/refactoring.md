@@ -1,11 +1,86 @@
 # Dossier de Refactoring — TaskFlow (Mini-Projet 2)
 
-## 1. Filet de Sécurité (Section 3.1)
+## 1. Version de référence et filet de sécurité
 - **Étiquette initiale :** `v1.0.0`
 - **Scénarios rejouables :** Emplacement dans `verification/scenarios/`
 - **Sorties de référence :** Emplacement dans `verification/references/`
-- **Script d'exécution et de non-régression :** `verification/rejouer.sh` (ou batch équivalent)
+- **Script d'exécution et de non-régression :**verification/rejouer.ps1 (PowerShell)
 - **Règle observée :** Aucune modification de comportement observable permise lors des étapes de refactoring (`diff` strictement vide).
+
+
+
+### 1.1 Version de référence
+
+Le filet de sécurité utilise la version v1.0.0
+de TaskFlow, correspondant à la fin du Mini-Projet 1.
+
+Le commit exact de référence reste à confirmer
+avec le responsable de l'équipe avant la création
+du tag Git v1.0.0.
+
+### 1.2 Scénarios de vérification
+
+Six scénarios rejouables sont préparés dans
+le dossier verification/scenarios/ :
+
+- scenario_01.in : création d'une tâche avec titre seul.
+- scenario_02.in : création avec priorité élevée.
+- scenario_03.in : création avec échéance.
+- scenario_04.in : marquage d'une tâche comme terminée.
+- scenario_05.in : modification et retrait d'échéance.
+- scenario_06.in : gestion d'une option invalide.
+
+Chaque fichier .in contient les entrées console
+à transmettre automatiquement à TaskFlow.
+
+### 1.3 Sorties de référence
+
+Les sorties attendues seront enregistrées dans :
+
+verification/references/
+
+Chaque scénario possède un fichier .out correspondant.
+Les références devront être générées depuis le code
+de la version v1.0.0, puis ajoutées au dépôt Git.
+
+### 1.4 Automatisation des tests
+
+Le script verification/rejouer.ps1 permet de :
+
+- Compiler les sources Java.
+- Exécuter les six scénarios.
+- Isoler les données de chaque exécution.
+- Comparer les sorties aux références.
+- Signaler les différences éventuelles.
+
+Commande de vérification :
+
+.\verification\rejouer.ps1
+
+
+### 1.5 Résultats des tests de non-régression
+
+Version de référence : v1.0.0
+Commit de référence : 38e72f9
+
+Commande exécutée :
+.\verification\rejouer.ps1
+
+Résultats observés :
+- Scénarios exécutés : 6
+- Tests réussis : 6
+- Tests échoués : 0
+- Comparaison des sorties : identiques
+
+Les six fichiers .out ont été générés à partir
+de la version de référence v1.0.0.
+
+Les six scénarios ont ensuite été rejoués sur
+la version actuelle de TaskFlow.
+
+Aucune différence de sortie console n'a été
+détectée pour ces six scénarios.
+
 
 ---
 

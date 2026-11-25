@@ -1,0 +1,95 @@
+Aucune donn�e pr�existante : d�marrage avec une liste de t�ches vide.
+=== TaskFlow d�marr� avec succ�s ===
+
+----------------- Menu TaskFlow -----------------
+ 1. Ajouter une t�che (titre seul)
+ 2. Ajouter une t�che (avec priorit�)
+ 3. Ajouter une t�che (avec �ch�ance)
+ 4. Afficher la liste des t�ches
+ 5. Marquer une t�che comme termin�e
+ 6. Modifier la priorit� d'une t�che
+ 7. Modifier/attribuer l'�ch�ance d'une t�che
+ 8. Retirer l'�ch�ance d'une t�che
+ 9. Sauvegarder les t�ches dans le fichier local
+ 0. Quitter
+-------------------------------------------------
+Choisissez une option (0-9) : Option invalide. Veuillez saisir un chiffre entre 0 et 9.
+
+----------------- Menu TaskFlow -----------------
+ 1. Ajouter une t�che (titre seul)
+ 2. Ajouter une t�che (avec priorit�)
+ 3. Ajouter une t�che (avec �ch�ance)
+ 4. Afficher la liste des t�ches
+ 5. Marquer une t�che comme termin�e
+ 6. Modifier la priorit� d'une t�che
+ 7. Modifier/attribuer l'�ch�ance d'une t�che
+ 8. Retirer l'�ch�ance d'une t�che
+ 9. Sauvegarder les t�ches dans le fichier local
+ 0. Quitter
+-------------------------------------------------
+Choisissez une option (0-9) : Titre de la t�che (ou "annuler" pour abandonner) : �ch�ance de la t�che (AAAA-MM-JJ, Entr�e pour aucune, ou "annuler") : Succ�s : T�che ajout�e avec l'identifiant #1.
+
+----------------- Menu TaskFlow -----------------
+ 1. Ajouter une t�che (titre seul)
+ 2. Ajouter une t�che (avec priorit�)
+ 3. Ajouter une t�che (avec �ch�ance)
+ 4. Afficher la liste des t�ches
+ 5. Marquer une t�che comme termin�e
+ 6. Modifier la priorit� d'une t�che
+ 7. Modifier/attribuer l'�ch�ance d'une t�che
+ 8. Retirer l'�ch�ance d'une t�che
+ 9. Sauvegarder les t�ches dans le fichier local
+ 0. Quitter
+-------------------------------------------------
+Choisissez une option (0-9) : Entrez l'identifiant de la t�che pour attribuer/modifier son �ch�ance (ou "annuler") : T�che s�lectionn�e : #1 ("Tache avec date modifiable") - �ch�ance actuelle : 2026-12-10
+Nouvelle �ch�ance (AAAA-MM-JJ ou "annuler") : Succ�s : L'�ch�ance de la t�che #1 a �t� mise � jour au 2026-12-20.
+
+----------------- Menu TaskFlow -----------------
+ 1. Ajouter une t�che (titre seul)
+ 2. Ajouter une t�che (avec priorit�)
+ 3. Ajouter une t�che (avec �ch�ance)
+ 4. Afficher la liste des t�ches
+ 5. Marquer une t�che comme termin�e
+ 6. Modifier la priorit� d'une t�che
+ 7. Modifier/attribuer l'�ch�ance d'une t�che
+ 8. Retirer l'�ch�ance d'une t�che
+ 9. Sauvegarder les t�ches dans le fichier local
+ 0. Quitter
+-------------------------------------------------
+Choisissez une option (0-9) : Entrez l'identifiant de la t�che pour retirer son �ch�ance (ou "annuler") : Succ�s : L'�ch�ance de la t�che #1 ("Tache avec date modifiable") a �t� retir�e avec succ�s.
+
+----------------- Menu TaskFlow -----------------
+ 1. Ajouter une t�che (titre seul)
+ 2. Ajouter une t�che (avec priorit�)
+ 3. Ajouter une t�che (avec �ch�ance)
+ 4. Afficher la liste des t�ches
+ 5. Marquer une t�che comme termin�e
+ 6. Modifier la priorit� d'une t�che
+ 7. Modifier/attribuer l'�ch�ance d'une t�che
+ 8. Retirer l'�ch�ance d'une t�che
+ 9. Sauvegarder les t�ches dans le fichier local
+ 0. Quitter
+-------------------------------------------------
+Choisissez une option (0-9) : 
+=========================================================================================
+ID     | STATUT       | PRIORIT�   | �CH�ANCE     | TITRE
+-----------------------------------------------------------------------------------------
+#1     | A_FAIRE      | NORMALE    | -            | Tache avec date modifiable
+=========================================================================================
+Total : 1 t�che(s) r�pertori�e(s).
+
+
+----------------- Menu TaskFlow -----------------
+ 1. Ajouter une t�che (titre seul)
+ 2. Ajouter une t�che (avec priorit�)
+ 3. Ajouter une t�che (avec �ch�ance)
+ 4. Afficher la liste des t�ches
+ 5. Marquer une t�che comme termin�e
+ 6. Modifier la priorit� d'une t�che
+ 7. Modifier/attribuer l'�ch�ance d'une t�che
+ 8. Retirer l'�ch�ance d'une t�che
+ 9. Sauvegarder les t�ches dans le fichier local
+ 0. Quitter
+-------------------------------------------------
+Choisissez une option (0-9) : 
+Merci d'avoir utilis� TaskFlow. Au revoir !
