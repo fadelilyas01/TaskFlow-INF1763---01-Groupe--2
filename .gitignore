@@ -16,3 +16,9 @@ target/
 .DS_Store
 Thumbs.db
 *.tmp
+/verification/execution/
+/verification/execution-auto/
+/verification/test-doublons/
+/verification/execution-auto-doublons/
+/verification/execution-auto-sauvegarde/
+/verification/resultats/

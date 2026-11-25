@@ -1,0 +1,25 @@
+
+Scénario 01 - Création d'une tâche
+
+Objectif :
+Vérifier que TaskFlow permet de créer une tâche avec un titre.
+
+Préconditions :
+- Application compilée.
+- Utiliser des données de test isolées.
+
+Étapes :
+1. Démarrer TaskFlow.
+2. Choisir l'option 1 : Ajouter une tâche.
+3. Saisir le titre : Tache de verification.
+4. Valider la création.
+5. Choisir l'option 4 : Afficher les tâches.
+
+Résultats attendus :
+- La tâche est créée correctement.
+- Un identifiant unique est attribué.
+- La priorité est NORMALE.
+- Le statut est A_FAIRE.
+- La tâche apparaît dans la liste.
+
+Résultat observé : À tester

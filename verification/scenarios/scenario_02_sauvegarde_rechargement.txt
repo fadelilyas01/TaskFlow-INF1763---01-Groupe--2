@@ -1,0 +1,25 @@
+
+Scénario 02 - Sauvegarde et rechargement
+
+Objectif :
+Vérifier que les tâches sont conservées après un redémarrage.
+
+Préconditions :
+- Application TaskFlow compilée.
+- Utiliser une copie isolée des données de test.
+
+Étapes :
+1. Démarrer TaskFlow.
+2. Créer une tâche nommée "Test sauvegarde".
+3. Choisir l'option de sauvegarde.
+4. Quitter l'application.
+5. Redémarrer TaskFlow.
+6. Afficher la liste des tâches.
+
+Résultats attendus :
+- La tâche est sauvegardée dans le fichier CSV.
+- La tâche est rechargée au redémarrage.
+- Son titre, son identifiant et son statut sont conservés.
+- Aucune tâche n'est perdue ou dupliquée.
+
+Résultat observé : À tester

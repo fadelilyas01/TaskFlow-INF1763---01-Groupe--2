@@ -1,0 +1,66 @@
+Aucune donnée préexistante : démarrage avec une liste de tâches vide.
+=== TaskFlow démarré avec succès ===
+
+----------------- Menu TaskFlow -----------------
+ 1. Ajouter une tâche (titre seul)
+ 2. Ajouter une tâche (avec priorité)
+ 3. Ajouter une tâche (avec échéance)
+ 4. Afficher la liste des tâches
+ 5. Marquer une tâche comme terminée
+ 6. Modifier la priorité d'une tâche
+ 7. Modifier/attribuer l'échéance d'une tâche
+ 8. Retirer l'échéance d'une tâche
+ 9. Sauvegarder les tâches dans le fichier local
+ 0. Quitter
+-------------------------------------------------
+Choisissez une option (0-9) : Option invalide. Veuillez saisir un chiffre entre 0 et 9.
+
+----------------- Menu TaskFlow -----------------
+ 1. Ajouter une tâche (titre seul)
+ 2. Ajouter une tâche (avec priorité)
+ 3. Ajouter une tâche (avec échéance)
+ 4. Afficher la liste des tâches
+ 5. Marquer une tâche comme terminée
+ 6. Modifier la priorité d'une tâche
+ 7. Modifier/attribuer l'échéance d'une tâche
+ 8. Retirer l'échéance d'une tâche
+ 9. Sauvegarder les tâches dans le fichier local
+ 0. Quitter
+-------------------------------------------------
+Choisissez une option (0-9) : Titre de la tâche (ou "annuler" pour abandonner) : Échéance de la tâche (AAAA-MM-JJ, Entrée pour aucune, ou "annuler") : Succès : Tâche ajoutée avec l'identifiant #1.
+
+----------------- Menu TaskFlow -----------------
+ 1. Ajouter une tâche (titre seul)
+ 2. Ajouter une tâche (avec priorité)
+ 3. Ajouter une tâche (avec échéance)
+ 4. Afficher la liste des tâches
+ 5. Marquer une tâche comme terminée
+ 6. Modifier la priorité d'une tâche
+ 7. Modifier/attribuer l'échéance d'une tâche
+ 8. Retirer l'échéance d'une tâche
+ 9. Sauvegarder les tâches dans le fichier local
+ 0. Quitter
+-------------------------------------------------
+Choisissez une option (0-9) : 
+=========================================================================================
+ID     | STATUT       | PRIORITÉ   | ÉCHÉANCE     | TITRE
+-----------------------------------------------------------------------------------------
+#1     | A_FAIRE      | NORMALE    | 2026-12-15   | Tache avec echeance
+=========================================================================================
+Total : 1 tâche(s) répertoriée(s).
+
+
+----------------- Menu TaskFlow -----------------
+ 1. Ajouter une tâche (titre seul)
+ 2. Ajouter une tâche (avec priorité)
+ 3. Ajouter une tâche (avec échéance)
+ 4. Afficher la liste des tâches
+ 5. Marquer une tâche comme terminée
+ 6. Modifier la priorité d'une tâche
+ 7. Modifier/attribuer l'échéance d'une tâche
+ 8. Retirer l'échéance d'une tâche
+ 9. Sauvegarder les tâches dans le fichier local
+ 0. Quitter
+-------------------------------------------------
+Choisissez une option (0-9) : 
+Merci d'avoir utilisé TaskFlow. Au revoir !

@@ -1,0 +1,4 @@
+id,titre,priorite,echeance,statut
+1,Tache de verification,NORMALE,,A_FAIRE
+2,Test sauvegarde,ELEVEE,2026-12-15,EN_COURS
+3,Verifier les identifiants,BASSE,,TERMINEE
