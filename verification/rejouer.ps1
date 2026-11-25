@@ -30,7 +30,12 @@ try {
     
 # Choisir la version Java a compiler
 if ($GenererReferences) {
-    $dossierSources = Join-Path $PSScriptRoot "reference-v1.0.0"
+    if (Test-Path (Join-Path $PSScriptRoot "reference-v1.0.0")) {
+        $dossierSources = Join-Path $PSScriptRoot "reference-v1.0.0"
+    }
+    else {
+        $dossierSources = Join-Path $racine "src"
+    }
     Write-Host "Version de reference : v1.0.0"
 }
 else {

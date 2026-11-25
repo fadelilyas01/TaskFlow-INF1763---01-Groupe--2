@@ -12,11 +12,8 @@
 ### 1.1 Version de référence
 
 Le filet de sécurité utilise la version v1.0.0
-de TaskFlow, correspondant à la fin du Mini-Projet 1.
-
-Le commit exact de référence reste à confirmer
-avec le responsable de l'équipe avant la création
-du tag Git v1.0.0.
+de TaskFlow, correspondant à la fin du Mini-Projet 1 (commit `38e72f9`).
+Le tag Git `v1.0.0` a été ancré sur ce commit de référence.
 
 ### 1.2 Scénarios de vérification
 

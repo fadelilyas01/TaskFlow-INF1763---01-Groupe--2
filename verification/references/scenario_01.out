@@ -1,66 +1,66 @@
-Aucune donn�e pr�existante : d�marrage avec une liste de t�ches vide.
-=== TaskFlow d�marr� avec succ�s ===
+Aucune donnée préexistante : démarrage avec une liste de tâches vide.
+=== TaskFlow démarré avec succès ===
 
 ----------------- Menu TaskFlow -----------------
- 1. Ajouter une t�che (titre seul)
- 2. Ajouter une t�che (avec priorit�)
- 3. Ajouter une t�che (avec �ch�ance)
- 4. Afficher la liste des t�ches
- 5. Marquer une t�che comme termin�e
- 6. Modifier la priorit� d'une t�che
- 7. Modifier/attribuer l'�ch�ance d'une t�che
- 8. Retirer l'�ch�ance d'une t�che
- 9. Sauvegarder les t�ches dans le fichier local
+ 1. Ajouter une tâche (titre seul)
+ 2. Ajouter une tâche (avec priorité)
+ 3. Ajouter une tâche (avec échéance)
+ 4. Afficher la liste des tâches
+ 5. Marquer une tâche comme terminée
+ 6. Modifier la priorité d'une tâche
+ 7. Modifier/attribuer l'échéance d'une tâche
+ 8. Retirer l'échéance d'une tâche
+ 9. Sauvegarder les tâches dans le fichier local
  0. Quitter
 -------------------------------------------------
 Choisissez une option (0-9) : Option invalide. Veuillez saisir un chiffre entre 0 et 9.
 
 ----------------- Menu TaskFlow -----------------
- 1. Ajouter une t�che (titre seul)
- 2. Ajouter une t�che (avec priorit�)
- 3. Ajouter une t�che (avec �ch�ance)
- 4. Afficher la liste des t�ches
- 5. Marquer une t�che comme termin�e
- 6. Modifier la priorit� d'une t�che
- 7. Modifier/attribuer l'�ch�ance d'une t�che
- 8. Retirer l'�ch�ance d'une t�che
- 9. Sauvegarder les t�ches dans le fichier local
+ 1. Ajouter une tâche (titre seul)
+ 2. Ajouter une tâche (avec priorité)
+ 3. Ajouter une tâche (avec échéance)
+ 4. Afficher la liste des tâches
+ 5. Marquer une tâche comme terminée
+ 6. Modifier la priorité d'une tâche
+ 7. Modifier/attribuer l'échéance d'une tâche
+ 8. Retirer l'échéance d'une tâche
+ 9. Sauvegarder les tâches dans le fichier local
  0. Quitter
 -------------------------------------------------
-Choisissez une option (0-9) : Titre de la t�che (ou "annuler" pour abandonner) : Succ�s : T�che ajout�e avec l'identifiant #1.
+Choisissez une option (0-9) : Titre de la tâche (ou "annuler" pour abandonner) : Succès : Tâche ajoutée avec l'identifiant #1.
 
 ----------------- Menu TaskFlow -----------------
- 1. Ajouter une t�che (titre seul)
- 2. Ajouter une t�che (avec priorit�)
- 3. Ajouter une t�che (avec �ch�ance)
- 4. Afficher la liste des t�ches
- 5. Marquer une t�che comme termin�e
- 6. Modifier la priorit� d'une t�che
- 7. Modifier/attribuer l'�ch�ance d'une t�che
- 8. Retirer l'�ch�ance d'une t�che
- 9. Sauvegarder les t�ches dans le fichier local
+ 1. Ajouter une tâche (titre seul)
+ 2. Ajouter une tâche (avec priorité)
+ 3. Ajouter une tâche (avec échéance)
+ 4. Afficher la liste des tâches
+ 5. Marquer une tâche comme terminée
+ 6. Modifier la priorité d'une tâche
+ 7. Modifier/attribuer l'échéance d'une tâche
+ 8. Retirer l'échéance d'une tâche
+ 9. Sauvegarder les tâches dans le fichier local
  0. Quitter
 -------------------------------------------------
 Choisissez une option (0-9) : 
 =========================================================================================
-ID     | STATUT       | PRIORIT�   | �CH�ANCE     | TITRE
+ID     | STATUT       | PRIORITÉ   | ÉCHÉANCE     | TITRE
 -----------------------------------------------------------------------------------------
 #1     | A_FAIRE      | NORMALE    | -            | Tache de verification
 =========================================================================================
-Total : 1 t�che(s) r�pertori�e(s).
+Total : 1 tâche(s) répertoriée(s).
 
 
 ----------------- Menu TaskFlow -----------------
- 1. Ajouter une t�che (titre seul)
- 2. Ajouter une t�che (avec priorit�)
- 3. Ajouter une t�che (avec �ch�ance)
- 4. Afficher la liste des t�ches
- 5. Marquer une t�che comme termin�e
- 6. Modifier la priorit� d'une t�che
- 7. Modifier/attribuer l'�ch�ance d'une t�che
- 8. Retirer l'�ch�ance d'une t�che
- 9. Sauvegarder les t�ches dans le fichier local
+ 1. Ajouter une tâche (titre seul)
+ 2. Ajouter une tâche (avec priorité)
+ 3. Ajouter une tâche (avec échéance)
+ 4. Afficher la liste des tâches
+ 5. Marquer une tâche comme terminée
+ 6. Modifier la priorité d'une tâche
+ 7. Modifier/attribuer l'échéance d'une tâche
+ 8. Retirer l'échéance d'une tâche
+ 9. Sauvegarder les tâches dans le fichier local
  0. Quitter
 -------------------------------------------------
 Choisissez une option (0-9) : 
-Merci d'avoir utilis� TaskFlow. Au revoir !
+Merci d'avoir utilisé TaskFlow. Au revoir !
