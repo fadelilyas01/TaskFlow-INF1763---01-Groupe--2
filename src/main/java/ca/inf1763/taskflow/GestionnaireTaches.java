@@ -4,10 +4,10 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
 /**
- * Gère la collection des tâches de l'application : création, recherche et gestion.
+ * Gère la collection des tâches de l'application :
+ * création, recherche et gestion.
  */
 public class GestionnaireTaches {
 
@@ -31,7 +31,7 @@ public class GestionnaireTaches {
     /**
      * Ajoute une nouvelle tâche avec titre et échéance.
      *
-     * @param titre    le titre de la tâche (non vide).
+     * @param titre le titre de la tâche (non vide).
      * @param echeance l'échéance de la tâche (ou null).
      * @return la tâche créée.
      * @throws IllegalArgumentException si le titre est vide ou invalide.
@@ -43,7 +43,7 @@ public class GestionnaireTaches {
     /**
      * Ajoute une nouvelle tâche avec titre et priorité (US-02).
      *
-     * @param titre    le titre de la tâche (non vide).
+     * @param titre le titre de la tâche (non vide).
      * @param priorite la priorité de la tâche.
      * @return la tâche créée.
      * @throws IllegalArgumentException si le titre est vide ou invalide.
@@ -55,7 +55,7 @@ public class GestionnaireTaches {
     /**
      * Ajoute une nouvelle tâche avec titre, priorité et échéance.
      *
-     * @param titre    le titre de la tâche (non vide).
+     * @param titre le titre de la tâche (non vide).
      * @param priorite la priorité de la tâche.
      * @param echeance l'échéance de la tâche (ou null).
      * @return la tâche créée.
@@ -65,10 +65,12 @@ public class GestionnaireTaches {
         if (titre == null || titre.trim().isEmpty()) {
             throw new IllegalArgumentException("Le titre ne peut pas être vide.");
         }
-        Tache tache = new Tache(prochainId, titre.trim(), priorite, echeance);
-        taches.add(tache);
+
+        Tache nouvelleTache = new Tache(prochainId, titre.trim(), priorite, echeance);
+        taches.add(nouvelleTache);
         prochainId++;
-        return tache;
+
+        return nouvelleTache;
     }
 
     /**
@@ -81,7 +83,9 @@ public class GestionnaireTaches {
         if (tache == null) {
             throw new IllegalArgumentException("La tâche ne peut pas être nulle.");
         }
+
         taches.add(tache);
+
         if (tache.getId() >= prochainId) {
             prochainId = tache.getId() + 1;
         }
@@ -94,9 +98,9 @@ public class GestionnaireTaches {
      * @return la tâche si trouvée, sinon null.
      */
     public Tache trouverTacheParId(int id) {
-        for (Tache t : taches) {
-            if (t.getId() == id) {
-                return t;
+        for (Tache tacheCourante : taches) {
+            if (tacheCourante.getId() == id) {
+                return tacheCourante;
             }
         }
         return null;
@@ -132,17 +136,21 @@ public class GestionnaireTaches {
      * sans modifier ses autres attributs (titre, priorité, échéance).
      *
      * @param id identifiant de la tâche.
-     * @return SUCCES si modifiée, DEJA_TERMINEE si elle l'était déjà, INTROUVABLE si inexistante.
+     * @return SUCCES si modifiée, DEJA_TERMINEE si elle l'était déjà,
+     *         INTROUVABLE si inexistante.
      */
     public ResultatMarquageTerminee marquerTerminee(int id) {
-        Tache tache = trouverTacheParId(id);
-        if (tache == null) {
+        Tache tacheTrouvee = trouverTacheParId(id);
+
+        if (tacheTrouvee == null) {
             return ResultatMarquageTerminee.INTROUVABLE;
         }
-        if (tache.getStatut() == Tache.Statut.TERMINEE) {
+
+        if (tacheTrouvee.getStatut() == Tache.Statut.TERMINEE) {
             return ResultatMarquageTerminee.DEJA_TERMINEE;
         }
-        tache.setStatut(Tache.Statut.TERMINEE);
+
+        tacheTrouvee.setStatut(Tache.Statut.TERMINEE);
         return ResultatMarquageTerminee.SUCCES;
     }
 
@@ -152,54 +160,67 @@ public class GestionnaireTaches {
      * Si l'identifiant est introuvable, la méthode retourne false sans impacter les autres éléments.
      *
      * @param id identifiant de la tâche.
-     * @return true si l'échéance a été retirée avec succès, false si la tâche est introuvable.
+     * @return true si l'échéance a été retirée avec succès,
+     *         false si la tâche est introuvable.
      */
     public boolean retirerEcheance(int id) {
-        Tache tache = trouverTacheParId(id);
-        if (tache == null) {
+        Tache tacheTrouvee = trouverTacheParId(id);
+
+        if (tacheTrouvee == null) {
             return false;
         }
-        tache.retirerEcheance();
+
+        tacheTrouvee.retirerEcheance();
         return true;
     }
 
     /**
      * Modifie la priorité d'une tâche existante identifiée par son identifiant (US-05).
      *
-     * @param id               identifiant de la tâche.
+     * @param id identifiant de la tâche.
      * @param nouvellePriorite nouvelle priorité à appliquer.
-     * @return true si la modification a été effectuée avec succès, false si la tâche est introuvable.
+     * @return true si la modification a été effectuée avec succès,
+     *         false si la tâche est introuvable.
      * @throws IllegalArgumentException si la priorité fournie est nulle.
      */
     public boolean modifierPriorite(int id, Tache.Priorite nouvellePriorite) {
         if (nouvellePriorite == null) {
             throw new IllegalArgumentException("La priorité ne peut pas être nulle.");
         }
-        Tache tache = trouverTacheParId(id);
-        if (tache == null) {
+
+        Tache tacheTrouvee = trouverTacheParId(id);
+
+        if (tacheTrouvee == null) {
             return false;
         }
-        tache.setPriorite(nouvellePriorite);
+
+        tacheTrouvee.setPriorite(nouvellePriorite);
         return true;
     }
 
     /**
      * Attribue ou modifie l'échéance d'une tâche existante identifiée par son identifiant (US-06).
      *
-     * @param id               identifiant de la tâche.
+     * @param id identifiant de la tâche.
      * @param nouvelleEcheance nouvelle date d'échéance (non nulle).
-     * @return true si l'échéance a été mise à jour avec succès, false si la tâche est introuvable.
+     * @return true si l'échéance a été mise à jour avec succès,
+     *         false si la tâche est introuvable.
      * @throws IllegalArgumentException si l'échéance fournie est nulle.
      */
     public boolean modifierEcheance(int id, LocalDate nouvelleEcheance) {
         if (nouvelleEcheance == null) {
-            throw new IllegalArgumentException("L'échéance ne peut pas être nulle. Utilisez retirerEcheance pour la supprimer.");
+            throw new IllegalArgumentException(
+                "L'échéance ne peut pas être nulle. Utilisez retirerEcheance pour la supprimer."
+            );
         }
-        Tache tache = trouverTacheParId(id);
-        if (tache == null) {
+
+        Tache tacheTrouvee = trouverTacheParId(id);
+
+        if (tacheTrouvee == null) {
             return false;
         }
-        tache.setEcheance(nouvelleEcheance);
+
+        tacheTrouvee.setEcheance(nouvelleEcheance);
         return true;
     }
 
@@ -221,7 +242,8 @@ public class GestionnaireTaches {
     }
 
     /**
-     * Sauvegarde explicitement l'ensemble des tâches dans un fichier local via le gestionnaire de fichier (US-08).
+     * Sauvegarde explicitement l'ensemble des tâches dans un fichier local
+     * via le gestionnaire de fichier (US-08).
      *
      * @param gestionnaireFichier le gestionnaire de fichier responsable de l'écriture.
      * @throws java.io.IOException en cas d'erreur lors de l'écriture.
@@ -230,6 +252,7 @@ public class GestionnaireTaches {
         if (gestionnaireFichier == null) {
             throw new IllegalArgumentException("Le gestionnaire de fichier ne peut pas être nul.");
         }
+
         gestionnaireFichier.sauvegarderTaches(this.taches);
     }
 
@@ -243,18 +266,24 @@ public class GestionnaireTaches {
      * @throws java.io.IOException en cas d'erreur I/O.
      * @throws FichierCorrompuException si le fichier de données est corrompu.
      */
-    public int chargerAutomatiquement(GestionnaireFichier gestionnaireFichier) throws java.io.IOException, FichierCorrompuException {
+    public int chargerAutomatiquement(GestionnaireFichier gestionnaireFichier)
+            throws java.io.IOException, FichierCorrompuException {
+
         if (gestionnaireFichier == null) {
             throw new IllegalArgumentException("Le gestionnaire de fichier ne peut pas être nul.");
         }
-        List<Tache> chargees = gestionnaireFichier.chargerTaches();
+
+        List<Tache> tachesRechargees = gestionnaireFichier.chargerTaches();
+
         this.taches.clear();
         this.prochainId = 1;
-        for (Tache t : chargees) {
-            ajouterTacheExistante(t);
+
+        for (Tache tacheRechargee : tachesRechargees) {
+            ajouterTacheExistante(tacheRechargee);
         }
+
         recalculerProchainId();
-        return chargees.size();
+        return tachesRechargees.size();
     }
 
     /**
@@ -264,13 +293,15 @@ public class GestionnaireTaches {
      * après rechargement ou cycles d'arrêt/redémarrage successifs.
      */
     public void recalculerProchainId() {
-        int maxId = 0;
-        for (Tache t : taches) {
-            if (t.getId() > maxId) {
-                maxId = t.getId();
+        int identifiantMaximum = 0;
+
+        for (Tache tacheCourante : taches) {
+            if (tacheCourante.getId() > identifiantMaximum) {
+                identifiantMaximum = tacheCourante.getId();
             }
         }
-        this.prochainId = Math.max(this.prochainId, maxId + 1);
+
+        this.prochainId = Math.max(this.prochainId, identifiantMaximum + 1);
     }
 
     /**

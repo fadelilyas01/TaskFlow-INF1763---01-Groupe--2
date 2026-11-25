@@ -65,30 +65,30 @@ public class VueConsole {
      * @param taches les tâches rechargées.
      * @param total  le nombre total de tâches rechargées.
      */
-    public void afficherResumeTaches(List<Tache> taches, int total) {
-        int aFaire = 0;
-        int enCours = 0;
-        int terminees = 0;
+    public void afficherResumeTaches(List<Tache> taches, int nombreTotalTaches) {
+        int nombreTachesAFaire = 0;
+        int nombreTachesEnCours = 0;
+        int nombreTachesTerminees = 0;
 
-        for (Tache t : taches) {
-            switch (t.getStatut()) {
+        for (Tache tacheCourante : taches) {
+            switch (tacheCourante.getStatut()) {
                 case A_FAIRE:
-                    aFaire++;
+                    nombreTachesAFaire++;
                     break;
                 case EN_COURS:
-                    enCours++;
+                    nombreTachesEnCours++;
                     break;
                 case TERMINEE:
-                    terminees++;
+                    nombreTachesTerminees++;
                     break;
             }
         }
 
         System.out.println("=== Résumé des tâches rechargées ===");
-        System.out.println("À faire   : " + aFaire);
-        System.out.println("En cours  : " + enCours);
-        System.out.println("Terminées : " + terminees);
-        System.out.println("Total     : " + total);
+        System.out.println("À faire   : " + nombreTachesAFaire);
+        System.out.println("En cours  : " + nombreTachesEnCours);
+        System.out.println("Terminées : " + nombreTachesTerminees);
+        System.out.println("Total     : " + nombreTotalTaches);
     }
 
     /**
