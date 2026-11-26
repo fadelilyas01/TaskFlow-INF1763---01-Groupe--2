@@ -3,7 +3,6 @@ package ca.inf1763.taskflow;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.time.format.ResolverStyle;
 import java.util.Scanner;
 
 /**
@@ -12,9 +11,8 @@ import java.util.Scanner;
 public class SaisieUtilisateur {
 
     private static final String MOT_ANNULATION = "annuler";
-    private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter
-            .ofPattern("uuuu-MM-dd")
-            .withResolverStyle(ResolverStyle.STRICT);
+    private static final String MESSAGE_AJOUT_ANNULE = "Opération annulée. Aucune tâche n'a été ajoutée.";
+    private static final DateTimeFormatter FORMAT_DATE = TaskCsvSerializer.FORMAT_DATE;
     private final Scanner scanner;
     private final VueConsole vue;
 
