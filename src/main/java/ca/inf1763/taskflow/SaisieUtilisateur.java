@@ -16,13 +16,19 @@ public class SaisieUtilisateur {
             .ofPattern("uuuu-MM-dd")
             .withResolverStyle(ResolverStyle.STRICT);
     private final Scanner scanner;
+    private final VueConsole vue;
 
     public SaisieUtilisateur() {
         this(new Scanner(System.in));
     }
 
     public SaisieUtilisateur(Scanner scanner) {
+        this(scanner, new VueConsole());
+    }
+
+    public SaisieUtilisateur(Scanner scanner, VueConsole vue) {
         this.scanner = scanner;
+        this.vue = vue;
     }
 
     /**
@@ -62,7 +68,7 @@ public class SaisieUtilisateur {
      */
     public Tache.Priorite demanderPriorite() {
         while (true) {
-            System.out.print("Priorité (1: Basse, 2: Normale, 3: Élevée, Entrée pour Normale, ou \"annuler\") : ");
+            vue.afficherInvitePriorite();
             String saisie = scanner.nextLine();
 
             if (estAnnulation(saisie)) {
@@ -76,7 +82,7 @@ public class SaisieUtilisateur {
             try {
                 return Tache.Priorite.fromString(saisie.trim());
             } catch (IllegalArgumentException e) {
-                System.out.println("Erreur : Priorité invalide. Veuillez saisir 1 (Basse), 2 (Normale), 3 (Élevée) ou taper \"annuler\".");
+                vue.afficherErreurPriorite();
             }
         }
     }
@@ -125,7 +131,7 @@ public class SaisieUtilisateur {
 
         LocalDate echeance;
         while (true) {
-            System.out.print("Échéance de la tâche (AAAA-MM-JJ, Entrée pour aucune, ou \"annuler\") : ");
+            vue.afficherInviteEcheance();
             String saisie = scanner.nextLine();
 
             if (estAnnulation(saisie)) {
@@ -142,7 +148,7 @@ public class SaisieUtilisateur {
                 echeance = LocalDate.parse(saisie.trim(), FORMAT_DATE);
                 break;
             } catch (DateTimeParseException e) {
-                System.out.println("Erreur : Date invalide. Utilisez le format AAAA-MM-JJ (ex. 2026-11-15).");
+                vue.afficherErreurDate();
             }
         }
 
@@ -159,7 +165,7 @@ public class SaisieUtilisateur {
      */
     private String demanderTitre() {
         while (true) {
-            System.out.print("Titre de la tâche (ou \"annuler\" pour abandonner) : ");
+            vue.afficherInviteTitre();
             String saisie = scanner.nextLine();
 
             if (estAnnulation(saisie)) {
@@ -167,7 +173,7 @@ public class SaisieUtilisateur {
             }
 
             if (saisie.trim().isEmpty()) {
-                System.out.println("Erreur : Le titre ne peut pas être vide. Veuillez réessayer ou taper \"annuler\".");
+                vue.afficherErreurTitreVide();
                 continue;
             }
 
@@ -184,7 +190,7 @@ public class SaisieUtilisateur {
      * @return la tâche trouvée, ou null en cas d'annulation, de format invalide ou d'identifiant introuvable.
      */
     public Tache demanderEtValiderTacheExistante(GestionnaireTaches gestionnaire, String messagePrompt) {
-        System.out.print(messagePrompt);
+        vue.afficherInvite(messagePrompt);
         String saisie = scanner.nextLine();
 
         if (estAnnulation(saisie)) {
@@ -196,13 +202,13 @@ public class SaisieUtilisateur {
         try {
             id = Integer.parseInt(saisie.trim());
         } catch (NumberFormatException e) {
-            System.out.println("Erreur : L'identifiant doit être un entier numérique valide.");
+            vue.afficherErreurIdentifiantNonNumerique();
             return null;
         }
 
         Tache tache = gestionnaire.trouverTacheParId(id);
         if (tache == null) {
-            System.out.println("Erreur : Aucune tâche trouvée avec l'identifiant #" + id + ".");
+            vue.afficherErreurTacheIntrouvable(id);
             return null;
         }
 
@@ -233,7 +239,7 @@ public class SaisieUtilisateur {
                 return true;
             case INTROUVABLE:
             default:
-                System.out.println("Erreur : Aucune tâche trouvée avec l'identifiant #" + id + ".");
+                vue.afficherErreurTacheIntrouvable(id);
                 return false;
         }
     }
@@ -315,7 +321,7 @@ public class SaisieUtilisateur {
 
         LocalDate nouvelleEcheance;
         while (true) {
-            System.out.print("Nouvelle échéance (AAAA-MM-JJ ou \"annuler\") : ");
+            vue.afficherInviteNouvelleEcheance();
             String saisieDate = scanner.nextLine();
 
             if (estAnnulation(saisieDate)) {
@@ -324,7 +330,7 @@ public class SaisieUtilisateur {
             }
 
             if (saisieDate.trim().isEmpty()) {
-                System.out.println("Erreur : Veuillez saisir une date au format AAAA-MM-JJ (ex. 2026-11-15) ou taper \"annuler\".");
+                vue.afficherErreurDateVide();
                 continue;
             }
 
@@ -332,7 +338,7 @@ public class SaisieUtilisateur {
                 nouvelleEcheance = LocalDate.parse(saisieDate.trim(), FORMAT_DATE);
                 break;
             } catch (DateTimeParseException e) {
-                System.out.println("Erreur : Date invalide. Utilisez le format AAAA-MM-JJ (ex. 2026-11-15).");
+                vue.afficherErreurDate();
             }
         }
 

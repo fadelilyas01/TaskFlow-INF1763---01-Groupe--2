@@ -116,4 +116,48 @@ public class VueConsole {
         System.out.println("=========================================================================================");
         System.out.println("Total : " + taches.size() + " tâche(s) répertoriée(s).\n");
     }
+
+    public void afficherInvitePriorite() {
+        System.out.print("Priorité (1: Basse, 2: Normale, 3: Élevée, Entrée pour Normale, ou \"annuler\") : ");
+    }
+
+    public void afficherErreurPriorite() {
+        System.out.println("Erreur : Priorité invalide. Veuillez saisir 1 (Basse), 2 (Normale), 3 (Élevée) ou taper \"annuler\".");
+    }
+
+    public void afficherInviteEcheance() {
+        System.out.print("Échéance de la tâche (AAAA-MM-JJ, Entrée pour aucune, ou \"annuler\") : ");
+    }
+
+    public void afficherErreurDate() {
+        System.out.println("Erreur : Date invalide. Utilisez le format AAAA-MM-JJ (ex. 2026-11-15).");
+    }
+
+    public void afficherInviteTitre() {
+        System.out.print("Titre de la tâche (ou \"annuler\" pour abandonner) : ");
+    }
+
+    public void afficherErreurTitreVide() {
+        System.out.println("Erreur : Le titre ne peut pas être vide. Veuillez réessayer ou taper \"annuler\".");
+    }
+
+    public void afficherInvite(String message) {
+        System.out.print(message);
+    }
+
+    public void afficherErreurIdentifiantNonNumerique() {
+        System.out.println("Erreur : L'identifiant doit être un entier numérique valide.");
+    }
+
+    public void afficherErreurTacheIntrouvable(int id) {
+        System.out.println("Erreur : Aucune tâche trouvée avec l'identifiant #" + id + ".");
+    }
+
+    public void afficherInviteNouvelleEcheance() {
+        System.out.print("Nouvelle échéance (AAAA-MM-JJ ou \"annuler\") : ");
+    }
+
+    public void afficherErreurDateVide() {
+        System.out.println("Erreur : Veuillez saisir une date au format AAAA-MM-JJ (ex. 2026-11-15) ou taper \"annuler\".");
+    }
 }

@@ -9,9 +9,9 @@ public class Main {
         java.util.Scanner scanner = new java.util.Scanner(System.in);
         GestionnaireFichier gestionnaireFichier = new GestionnaireFichier();
         GestionnaireTaches gestionnaireTaches = new GestionnaireTaches();
-        SaisieUtilisateur saisieUtilisateur = new SaisieUtilisateur(scanner);
 
         VueConsole vue = new VueConsole();
+        SaisieUtilisateur saisieUtilisateur = new SaisieUtilisateur(scanner, vue);
 
         // US-11 & US-09 : Rechargement des données et vérification de conformité
         try {
