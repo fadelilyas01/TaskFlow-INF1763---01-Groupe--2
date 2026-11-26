@@ -1,5 +1,6 @@
 package ca.inf1763.taskflow;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -159,5 +160,79 @@ public class VueConsole {
 
     public void afficherErreurDateVide() {
         System.out.println("Erreur : Veuillez saisir une date au format AAAA-MM-JJ (ex. 2026-11-15) ou taper \"annuler\".");
+    }
+
+    public void afficherAjoutAnnule() {
+        System.out.println("Opération annulée. Aucune tâche n'a été ajoutée.");
+    }
+
+    public void afficherOperationAnnulee() {
+        System.out.println("Opération annulée.");
+    }
+
+    public void afficherTacheAjoutee(int id, Tache.Priorite priorite) {
+        System.out.println("Succès : Tâche ajoutée avec l'identifiant #" + id + " (priorité : " + priorite + ").");
+    }
+
+    public void afficherTacheAjoutee(int id) {
+        System.out.println("Succès : Tâche ajoutée avec l'identifiant #" + id + ".");
+    }
+
+    public void afficherTacheTerminee(int id, String titre) {
+        System.out.println("Succès : La tâche #" + id + " (\"" + titre + "\") a été marquée comme terminée.");
+    }
+
+    public void afficherTacheDejaTerminee(int id, String titre) {
+        System.out.println("Information : La tâche #" + id + " (\"" + titre + "\") est déjà marquée comme terminée.");
+    }
+
+    public void afficherAucuneEcheance(int id) {
+        System.out.println("Information : La tâche #" + id + " n'avait déjà aucune échéance.");
+    }
+
+    public void afficherEcheanceRetiree(int id, String titre) {
+        System.out.println("Succès : L'échéance de la tâche #" + id + " (\"" + titre + "\") a été retirée avec succès.");
+    }
+
+    public void afficherSelectionPriorite(int id, String titre, Tache.Priorite priorite) {
+        System.out.println("Tâche sélectionnée : #" + id + " (\"" + titre + "\") - Priorité actuelle : " + priorite);
+    }
+
+    public void afficherPrioriteInchangee(Tache.Priorite priorite) {
+        System.out.println("Opération annulée. La priorité demeure inchangée (" + priorite + ").");
+    }
+
+    public void afficherPrioriteModifiee(int id, Tache.Priorite nouvellePriorite) {
+        System.out.println("Succès : La priorité de la tâche #" + id + " a été modifiée à " + nouvellePriorite + ".");
+    }
+
+    public void afficherSelectionEcheance(int id, String titre, String echeanceActuelle) {
+        System.out.println("Tâche sélectionnée : #" + id + " (\"" + titre + "\") - Échéance actuelle : " + echeanceActuelle);
+    }
+
+    public void afficherEcheanceInchangee(String echeanceActuelle) {
+        System.out.println("Opération annulée. L'échéance demeure inchangée (" + echeanceActuelle + ").");
+    }
+
+    public void afficherEcheanceModifiee(int id, LocalDate nouvelleEcheance) {
+        System.out.println("Succès : L'échéance de la tâche #" + id + " a été mise à jour au " + nouvelleEcheance + ".");
+    }
+
+    public void afficherSauvegardeReussie(int nbTaches, String chemin) {
+        System.out.println("Sauvegarde réussie : " + nbTaches + " tâche(s) enregistrée(s) avec succès dans "
+            + chemin + ".");
+    }
+
+    public void afficherEchecEcriture(String chemin, String detail) {
+        System.out.println("Échec de la sauvegarde : impossible d'écrire dans \""
+            + chemin
+            + "\" (permissions restreintes ou chemin invalide). Aucune tâche n'a été enregistrée.");
+        System.out.println("Détail : " + detail);
+    }
+
+    public void afficherErreurEntreeSortie(String detail) {
+        System.out.println("Échec de la sauvegarde : une erreur d'entrée/sortie est survenue. "
+            + "Aucune tâche n'a été enregistrée.");
+        System.out.println("Détail : " + detail);
     }
 }

@@ -49,12 +49,12 @@ public class SaisieUtilisateur {
     public Tache ajouterTacheTitreInteractive(GestionnaireTaches gestionnaire) {
         String titre = demanderTitre();
         if (titre == null) {
-            System.out.println("Opération annulée. Aucune tâche n'a été ajoutée.");
+            vue.afficherAjoutAnnule();
             return null;
         }
 
         Tache tache = gestionnaire.ajouterTache(titre);
-        System.out.println("Succès : Tâche ajoutée avec l'identifiant #" + tache.getId() + ".");
+        vue.afficherTacheAjoutee(tache.getId());
         return tache;
     }
 
@@ -98,18 +98,18 @@ public class SaisieUtilisateur {
     public Tache ajouterTachePrioriteInteractive(GestionnaireTaches gestionnaire) {
         String titre = demanderTitre();
         if (titre == null) {
-            System.out.println("Opération annulée. Aucune tâche n'a été ajoutée.");
+            vue.afficherAjoutAnnule();
             return null;
         }
 
         Tache.Priorite priorite = demanderPriorite();
         if (priorite == null) {
-            System.out.println("Opération annulée. Aucune tâche n'a été ajoutée.");
+            vue.afficherAjoutAnnule();
             return null;
         }
 
         Tache tache = gestionnaire.ajouterTache(titre, priorite);
-        System.out.println("Succès : Tâche ajoutée avec l'identifiant #" + tache.getId() + " (priorité : " + tache.getPriorite() + ").");
+        vue.afficherTacheAjoutee(tache.getId(), tache.getPriorite());
         return tache;
     }
 
@@ -125,7 +125,7 @@ public class SaisieUtilisateur {
     public Tache ajouterTacheEcheanceInteractive(GestionnaireTaches gestionnaire) {
         String titre = demanderTitre();
         if (titre == null) {
-            System.out.println("Opération annulée. Aucune tâche n'a été ajoutée.");
+            vue.afficherAjoutAnnule();
             return null;
         }
 
@@ -135,7 +135,7 @@ public class SaisieUtilisateur {
             String saisie = scanner.nextLine();
 
             if (estAnnulation(saisie)) {
-                System.out.println("Opération annulée. Aucune tâche n'a été ajoutée.");
+                vue.afficherAjoutAnnule();
                 return null;
             }
 
@@ -153,7 +153,7 @@ public class SaisieUtilisateur {
         }
 
         Tache tache = gestionnaire.ajouterTache(titre, echeance);
-        System.out.println("Succès : Tâche ajoutée avec l'identifiant #" + tache.getId() + ".");
+        vue.afficherTacheAjoutee(tache.getId());
         return tache;
     }
 
@@ -194,7 +194,7 @@ public class SaisieUtilisateur {
         String saisie = scanner.nextLine();
 
         if (estAnnulation(saisie)) {
-            System.out.println("Opération annulée.");
+            vue.afficherOperationAnnulee();
             return null;
         }
 
@@ -232,10 +232,10 @@ public class SaisieUtilisateur {
         GestionnaireTaches.ResultatMarquageTerminee resultat = gestionnaire.marquerTerminee(id);
         switch (resultat) {
             case SUCCES:
-                System.out.println("Succès : La tâche #" + id + " (\"" + tache.getTitre() + "\") a été marquée comme terminée.");
+                vue.afficherTacheTerminee(id, tache.getTitre());
                 return true;
             case DEJA_TERMINEE:
-                System.out.println("Information : La tâche #" + id + " (\"" + tache.getTitre() + "\") est déjà marquée comme terminée.");
+                vue.afficherTacheDejaTerminee(id, tache.getTitre());
                 return true;
             case INTROUVABLE:
             default:
@@ -259,13 +259,13 @@ public class SaisieUtilisateur {
 
         int id = tache.getId();
         if (tache.getEcheance() == null) {
-            System.out.println("Information : La tâche #" + id + " n'avait déjà aucune échéance.");
+            vue.afficherAucuneEcheance(id);
             return true;
         }
 
         boolean succes = gestionnaire.retirerEcheance(id);
         if (succes) {
-            System.out.println("Succès : L'échéance de la tâche #" + id + " (\"" + tache.getTitre() + "\") a été retirée avec succès.");
+            vue.afficherEcheanceRetiree(id, tache.getTitre());
             return true;
         }
         return false;
@@ -285,16 +285,16 @@ public class SaisieUtilisateur {
         }
 
         int id = tache.getId();
-        System.out.println("Tâche sélectionnée : #" + id + " (\"" + tache.getTitre() + "\") - Priorité actuelle : " + tache.getPriorite());
+        vue.afficherSelectionPriorite(id, tache.getTitre(), tache.getPriorite());
         Tache.Priorite nouvellePriorite = demanderPriorite();
         if (nouvellePriorite == null) {
-            System.out.println("Opération annulée. La priorité demeure inchangée (" + tache.getPriorite() + ").");
+            vue.afficherPrioriteInchangee(tache.getPriorite());
             return false;
         }
 
         boolean succes = gestionnaire.modifierPriorite(id, nouvellePriorite);
         if (succes) {
-            System.out.println("Succès : La priorité de la tâche #" + id + " a été modifiée à " + nouvellePriorite + ".");
+            vue.afficherPrioriteModifiee(id, nouvellePriorite);
             return true;
         }
         return false;
@@ -317,7 +317,7 @@ public class SaisieUtilisateur {
 
         int id = tache.getId();
         String echeanceActuelle = (tache.getEcheance() != null) ? tache.getEcheance().toString() : "aucune";
-        System.out.println("Tâche sélectionnée : #" + id + " (\"" + tache.getTitre() + "\") - Échéance actuelle : " + echeanceActuelle);
+        vue.afficherSelectionEcheance(id, tache.getTitre(), echeanceActuelle);
 
         LocalDate nouvelleEcheance;
         while (true) {
@@ -325,7 +325,7 @@ public class SaisieUtilisateur {
             String saisieDate = scanner.nextLine();
 
             if (estAnnulation(saisieDate)) {
-                System.out.println("Opération annulée. L'échéance demeure inchangée (" + echeanceActuelle + ").");
+                vue.afficherEcheanceInchangee(echeanceActuelle);
                 return false;
             }
 
@@ -344,7 +344,7 @@ public class SaisieUtilisateur {
 
         boolean succes = gestionnaire.modifierEcheance(id, nouvelleEcheance);
         if (succes) {
-            System.out.println("Succès : L'échéance de la tâche #" + id + " a été mise à jour au " + nouvelleEcheance + ".");
+            vue.afficherEcheanceModifiee(id, nouvelleEcheance);
             return true;
         }
         return false;
@@ -361,21 +361,15 @@ public class SaisieUtilisateur {
         int nbTaches = gestionnaireTaches.getTaches().size();
         try {
             gestionnaireTaches.sauvegarder(gestionnaireFichier);
-            System.out.println("Sauvegarde réussie : " + nbTaches + " tâche(s) enregistrée(s) avec succès dans "
-                    + gestionnaireFichier.getCheminFichier() + ".");
+            vue.afficherSauvegardeReussie(nbTaches, gestionnaireFichier.getCheminFichier());
             return true;
         } catch (java.io.FileNotFoundException e) {
             // Couvre les cas de permissions restreintes ou de chemin inaccessible/inexistant (US-12).
-            System.out.println("Échec de la sauvegarde : impossible d'écrire dans \""
-                    + gestionnaireFichier.getCheminFichier()
-                    + "\" (permissions restreintes ou chemin invalide). Aucune tâche n'a été enregistrée.");
-            System.out.println("Détail : " + e.getMessage());
+            vue.afficherEchecEcriture(gestionnaireFichier.getCheminFichier(), e.getMessage());
             return false;
         } catch (java.io.IOException e) {
             // Toute autre erreur d'entrée/sortie survenue pendant l'écriture (US-12).
-            System.out.println("Échec de la sauvegarde : une erreur d'entrée/sortie est survenue. "
-                    + "Aucune tâche n'a été enregistrée.");
-            System.out.println("Détail : " + e.getMessage());
+            vue.afficherErreurEntreeSortie(e.getMessage());
             return false;
         }
     }
