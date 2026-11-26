@@ -18,6 +18,8 @@ public final class TaskCsvSerializer {
     public static final String SEPARATEUR_CSV = ",";
     public static final String ENTETE_CSV = "id,titre,priorite,echeance,statut";
     public static final int NB_COLONNES_CSV = 5;
+    private static final char SEPARATEUR_CAR = ',';
+    private static final char GUILLEMET = '"';
 
     public static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter
             .ofPattern("uuuu-MM-dd")
@@ -142,14 +144,14 @@ public final class TaskCsvSerializer {
 
         for (int i = 0; i < ligne.length(); i++) {
             char c = ligne.charAt(i);
-            if (c == '\"') {
-                if (inQuotes && i + 1 < ligne.length() && ligne.charAt(i + 1) == '\"') {
-                    sb.append('\"');
+            if (c == GUILLEMET) {
+                if (inQuotes && i + 1 < ligne.length() && ligne.charAt(i + 1) == GUILLEMET) {
+                    sb.append(GUILLEMET);
                     i++; // Sauter le guillemet échappé
                 } else {
                     inQuotes = !inQuotes;
                 }
-            } else if (c == ',' && !inQuotes) {
+            } else if (c == SEPARATEUR_CAR && !inQuotes) {
                 tokens.add(sb.toString());
                 sb.setLength(0);
             } else {
