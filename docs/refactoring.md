@@ -164,15 +164,28 @@ Tache tache = TaskCsvSerializer.parserLigneVersTache(ligne, noLigne, cheminCible
 
 ### 3.4 Refactoring R4 — Séparation de la vue console
 - **Lien vers la Pull Request :** PR #...
+- **Refactorings appliqués :** Extract Class (`VueConsole`), Move Method (`afficherMenu`, `afficherResumeTaches`, `afficherTaches`), Extract Method (une méthode par message).
 - **Avant :**
 ```java
-// Affichages directs dans le contrôleur de saisie
+// Dans SaisieUtilisateur.java : décision et texte affiché mélangés
+Tache tache = gestionnaire.ajouterTache(titre);
+System.out.println("Succès : Tâche ajoutée avec l'identifiant #" + tache.getId() + ".");
+return tache;
 ```
 - **Après :**
 ```java
-// Appel via une classe Vue dédiée
+// Dans SaisieUtilisateur.java : saisie et enchaînement seulement
+Tache tache = gestionnaire.ajouterTache(titre);
+vue.afficherTacheAjoutee(tache.getId());
+return tache;
+
+// Dans VueConsole.java : tout le texte destiné à l'utilisateur
+public void afficherTacheAjoutee(int id) {
+    System.out.println("Succès : Tâche ajoutée avec l'identifiant #" + id + ".");
+}
 ```
-- **Ce que le changement facilite pour la suite :** Prépare l'application à un découplage complet entre l'IHM et le modèle.
+- **Ce que le changement facilite pour la suite :** Les textes, les menus et le tableau se modifient dans une seule classe. `Main` et `SaisieUtilisateur` n'appellent plus `System.out` ni `System.err`.
+- **Vérification :** les six scénarios ont été rejoués après chaque pas avec `verification/rejouer.sh` (aucune différence).
 
 ---
 
