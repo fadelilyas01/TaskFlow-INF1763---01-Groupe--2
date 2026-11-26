@@ -90,7 +90,7 @@ Au moins 6 mauvaises odeurs réparties sur au moins 4 types différents :
 | **R1** | Couplage fort & Faible cohésion | `GestionnaireFichier.java`, `GestionnaireTaches.java` | La persistance CSV est imbriquée avec la logique métier du domaine, compliquant les tests et l'évolution. | Extract Class (`TaskCsvSerializer`) | PR #44 |
 | **R2** | Chaînes et nombres magiques | `Tache.java`, `SaisieUtilisateur.java`, `Main.java` | Formats de dates `"yyyy-MM-dd"`, délimiteurs et libellés dupliqués en dur avec risques d'incohérences. | Replace Magic with Constant / Enum | PR #... |
 | **R3** | Méthodes trop longues | `SaisieUtilisateur.java` | Boucles de saisie, gestion des erreurs et conversions regroupées dans des méthodes denses. | Extract Method | PR #... |
-| **R4** | Responsabilités mélangées | `Main.java`, `SaisieUtilisateur.java` | Multiples `System.out.println` éparpillés au lieu d'une interface de présentation unifiée. | Extract Class (`VueConsole`) | PR #... |
+| **R4** | Responsabilités mélangées | `Main.java`, `SaisieUtilisateur.java` | Multiples `System.out.println` éparpillés au lieu d'une interface de présentation unifiée. | Extract Class (`VueConsole`) | PR #48 |
 | **R5** | Noms mystérieux | `GestionnaireTaches.java`, `Tache.java` | Identificateurs à une lettre ou paramètres ambigus nuisant à la compréhension immédiate. | Rename | PR #... |
 | **R6** | Code dupliqué | `GestionnaireTaches.java`, `SaisieUtilisateur.java` | Logique de validation d'existence et de recherche de tâche répétée dans plusieurs méthodes. | Extract Method / Unify Validation | PR #45 |
 
@@ -163,7 +163,7 @@ Tache tache = TaskCsvSerializer.parserLigneVersTache(ligne, noLigne, cheminCible
 ---
 
 ### 3.4 Refactoring R4 — Séparation de la vue console
-- **Lien vers la Pull Request :** PR #...
+- **Lien vers la Pull Request :** PR #48
 - **Refactorings appliqués :** Extract Class (`VueConsole`), Move Method (`afficherMenu`, `afficherResumeTaches`, `afficherTaches`), Extract Method (une méthode par message).
 - **Avant :**
 ```java
