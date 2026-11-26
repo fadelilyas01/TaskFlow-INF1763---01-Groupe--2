@@ -88,10 +88,10 @@ Au moins 6 mauvaises odeurs réparties sur au moins 4 types différents :
 | Identifiant | Type d'odeur | Emplacement (commit v1.0.0) | Pourquoi c'est gênant (Conséquence concrète) | Refactoring prévu | PR associée |
 | :---: | :--- | :--- | :--- | :--- | :--- |
 | **R1** | Couplage fort & Faible cohésion | `GestionnaireFichier.java`, `GestionnaireTaches.java` | La persistance CSV est imbriquée avec la logique métier du domaine, compliquant les tests et l'évolution. | Extract Class (`TaskCsvSerializer`) | PR #44 |
-| **R2** | Chaînes et nombres magiques | `Tache.java`, `SaisieUtilisateur.java`, `Main.java` | Formats de dates `"yyyy-MM-dd"`, délimiteurs et libellés dupliqués en dur avec risques d'incohérences. | Replace Magic with Constant / Enum | PR #... |
+| **R2** | Chaînes et nombres magiques | `Tache.java`, `SaisieUtilisateur.java`, `Main.java` | Formats de dates `"yyyy-MM-dd"`, délimiteurs et libellés dupliqués en dur avec risques d'incohérences. | Replace Magic with Constant / Enum | PR #47 |
 | **R3** | Méthodes trop longues | `SaisieUtilisateur.java` | Boucles de saisie, gestion des erreurs et conversions regroupées dans des méthodes denses. | Extract Method | PR #... |
 | **R4** | Responsabilités mélangées | `Main.java`, `SaisieUtilisateur.java` | Multiples `System.out.println` éparpillés au lieu d'une interface de présentation unifiée. | Extract Class (`VueConsole`) | PR #48 |
-| **R5** | Noms mystérieux | `GestionnaireTaches.java`, `Tache.java` | Identificateurs à une lettre ou paramètres ambigus nuisant à la compréhension immédiate. | Rename | PR #... |
+| **R5** | Noms mystérieux | `GestionnaireTaches.java`, `Tache.java` | Identificateurs à une lettre ou paramètres ambigus nuisant à la compréhension immédiate. | Rename | PR #43 |
 | **R6** | Code dupliqué | `GestionnaireTaches.java`, `SaisieUtilisateur.java` | Logique de validation d'existence et de recherche de tâche répétée dans plusieurs méthodes. | Extract Method / Unify Validation | PR #45 |
 
 ---
@@ -135,16 +135,42 @@ Tache tache = TaskCsvSerializer.parserLigneVersTache(ligne, noLigne, cheminCible
 ---
 
 ### 3.2 Refactoring R2 — Élimination des chaînes et valeurs magiques
-- **Lien vers la Pull Request :** PR #...
+- **Lien vers la Pull Request :** PR #47
+- **Refactorings appliqués :** Replace Magic Number with Symbolic Constant, Replace Magic String with Symbolic Constant.
 - **Avant :**
 ```java
-// Valeurs magiques dispersées
+// Dans TaskCsvSerializer.java : nombre magique 5 et délimiteurs en dur
+if (colonnes.size() != 5) { ... }
+if (c == '"') { ... } else if (c == ',' && !inQuotes) { ... }
+
+// Dans SaisieUtilisateur.java : duplication du format de date
+private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT);
+
+// Dans Main.java : options du menu en chaînes magiques brutes
+switch (choix) {
+    case "1": ...
+    case "0": ...
+}
 ```
 - **Après :**
 ```java
-// Constantes typées et centralisées
+// Dans TaskCsvSerializer.java : constantes explicites
+public static final int NB_COLONNES_CSV = 5;
+private static final char SEPARATEUR_CAR = ',';
+private static final char GUILLEMET = '"';
+
+// Dans SaisieUtilisateur.java : réutilisation de la constante unique du sérialiseur
+private static final DateTimeFormatter FORMAT_DATE = TaskCsvSerializer.FORMAT_DATE;
+
+// Dans Main.java : constantes symboliques pour les options
+private static final String OPTION_AJOUTER_TITRE = "1";
+private static final String OPTION_QUITTER = "0";
+switch (choix) {
+    case OPTION_AJOUTER_TITRE: ...
+    case OPTION_QUITTER: ...
+}
 ```
-- **Ce que le changement facilite pour la suite :** Facilite la maintenance et l'internationalisation éventuelle en modifiant la constante à un endroit unique.
+- **Ce que le changement facilite pour la suite :** Centralise la configuration des délimiteurs, des formats de données et des options du menu à un emplacement unique, éliminant les risques de divergences ou d'incohérences lors de l'évolution du format CSV ou du menu.
 
 ---
 
@@ -186,6 +212,42 @@ public void afficherTacheAjoutee(int id) {
 ```
 - **Ce que le changement facilite pour la suite :** Les textes, les menus et le tableau se modifient dans une seule classe. `Main` et `SaisieUtilisateur` n'appellent plus `System.out` ni `System.err`.
 - **Vérification :** les six scénarios ont été rejoués après chaque pas avec `verification/rejouer.sh` (aucune différence).
+
+---
+
+### 3.5 Refactoring R5 — Renommage explicite des identificateurs et méthodes
+- **Lien vers la Pull Request :** PR #43
+- **Refactorings appliqués :** Rename Variable, Rename Parameter.
+- **Avant :**
+```java
+// Dans GestionnaireTaches.java : variables courtes ou ambiguës
+for (Tache t : taches) {
+    if (t.getId() == id) { return t; }
+}
+Tache tache = trouverTacheParId(id);
+int maxId = 0;
+
+// Dans VueConsole.java : paramètres génériques et noms à une lettre
+public void afficherResumeTaches(List<Tache> taches, int total) {
+    for (Tache t : taches) { ... }
+}
+```
+- **Après :**
+```java
+// Dans GestionnaireTaches.java : noms de variables clairs et auto-descriptifs
+for (Tache tacheCourante : taches) {
+    if (tacheCourante.getId() == id) { return tacheCourante; }
+}
+Tache tacheTrouvee = trouverTacheParId(id);
+int identifiantMaximum = 0;
+
+// Dans VueConsole.java / Main.java : intention immédiatement lisible
+public void afficherResumeTaches(List<Tache> taches, int nombreTotalTaches) {
+    int nombreTachesAFaire = 0;
+    for (Tache tacheCourante : taches) { ... }
+}
+```
+- **Ce que le changement facilite pour la suite :** Améliore la lisibilité globale du code et facilite la maintenance en explicitant le rôle de chaque variable sans ambiguïté.
 
 ---
 
