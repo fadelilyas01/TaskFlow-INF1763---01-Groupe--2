@@ -50,7 +50,7 @@ public class Main {
                     saisieUtilisateur.ajouterTacheEcheanceInteractive(gestionnaireTaches);
                     break;
                 case "4":
-                    saisieUtilisateur.afficherTaches(gestionnaireTaches);
+                    vue.afficherTaches(gestionnaireTaches.getTaches());
                     break;
                 case "5":
                     saisieUtilisateur.marquerTermineeInteractive(gestionnaireTaches);

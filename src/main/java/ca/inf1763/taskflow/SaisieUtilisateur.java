@@ -4,7 +4,6 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
-import java.util.List;
 import java.util.Scanner;
 
 /**
@@ -373,33 +372,5 @@ public class SaisieUtilisateur {
             System.out.println("Détail : " + e.getMessage());
             return false;
         }
-    }
-
-    /**
-     * Affiche l'ensemble des tâches sous forme d'un tableau structuré et lisible en console.
-     *
-     * @param gestionnaire le gestionnaire contenant les tâches à afficher.
-     */
-    public void afficherTaches(GestionnaireTaches gestionnaire) {
-        List<Tache> taches = gestionnaire.getTaches();
-        if (taches.isEmpty()) {
-            System.out.println("\nAucune tâche enregistrée pour le moment.");
-            return;
-        }
-
-        System.out.println("\n=========================================================================================");
-        System.out.printf("%-6s | %-12s | %-10s | %-12s | %s%n", "ID", "STATUT", "PRIORITÉ", "ÉCHÉANCE", "TITRE");
-        System.out.println("-----------------------------------------------------------------------------------------");
-        for (Tache t : taches) {
-            String echeanceStr = (t.getEcheance() != null) ? t.getEcheance().toString() : "-";
-            System.out.printf("#%-5d | %-12s | %-10s | %-12s | %s%n",
-                    t.getId(),
-                    t.getStatut(),
-                    t.getPriorite(),
-                    echeanceStr,
-                    t.getTitre());
-        }
-        System.out.println("=========================================================================================");
-        System.out.println("Total : " + taches.size() + " tâche(s) répertoriée(s).\n");
     }
 }

@@ -89,4 +89,31 @@ public class VueConsole {
         System.out.println("Terminées : " + terminees);
         System.out.println("Total     : " + total);
     }
+
+    /**
+     * Affiche l'ensemble des tâches sous forme d'un tableau structuré et lisible en console.
+     *
+     * @param taches les tâches à afficher.
+     */
+    public void afficherTaches(List<Tache> taches) {
+        if (taches.isEmpty()) {
+            System.out.println("\nAucune tâche enregistrée pour le moment.");
+            return;
+        }
+
+        System.out.println("\n=========================================================================================");
+        System.out.printf("%-6s | %-12s | %-10s | %-12s | %s%n", "ID", "STATUT", "PRIORITÉ", "ÉCHÉANCE", "TITRE");
+        System.out.println("-----------------------------------------------------------------------------------------");
+        for (Tache t : taches) {
+            String echeanceStr = (t.getEcheance() != null) ? t.getEcheance().toString() : "-";
+            System.out.printf("#%-5d | %-12s | %-10s | %-12s | %s%n",
+                    t.getId(),
+                    t.getStatut(),
+                    t.getPriorite(),
+                    echeanceStr,
+                    t.getTitre());
+        }
+        System.out.println("=========================================================================================");
+        System.out.println("Total : " + taches.size() + " tâche(s) répertoriée(s).\n");
+    }
 }
