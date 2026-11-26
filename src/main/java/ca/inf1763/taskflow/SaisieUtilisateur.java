@@ -3,7 +3,6 @@ package ca.inf1763.taskflow;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.time.format.ResolverStyle;
 import java.util.List;
 import java.util.Scanner;
 
@@ -13,9 +12,8 @@ import java.util.Scanner;
 public class SaisieUtilisateur {
 
     private static final String MOT_ANNULATION = "annuler";
-    private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter
-            .ofPattern("uuuu-MM-dd")
-            .withResolverStyle(ResolverStyle.STRICT);
+    private static final String MESSAGE_AJOUT_ANNULE = "Opération annulée. Aucune tâche n'a été ajoutée.";
+    private static final DateTimeFormatter FORMAT_DATE = TaskCsvSerializer.FORMAT_DATE;
     private final Scanner scanner;
 
     public SaisieUtilisateur() {
@@ -44,7 +42,7 @@ public class SaisieUtilisateur {
     public Tache ajouterTacheTitreInteractive(GestionnaireTaches gestionnaire) {
         String titre = demanderTitre();
         if (titre == null) {
-            System.out.println("Opération annulée. Aucune tâche n'a été ajoutée.");
+            System.out.println(MESSAGE_AJOUT_ANNULE);
             return null;
         }
 
@@ -93,13 +91,13 @@ public class SaisieUtilisateur {
     public Tache ajouterTachePrioriteInteractive(GestionnaireTaches gestionnaire) {
         String titre = demanderTitre();
         if (titre == null) {
-            System.out.println("Opération annulée. Aucune tâche n'a été ajoutée.");
+            System.out.println(MESSAGE_AJOUT_ANNULE);
             return null;
         }
 
         Tache.Priorite priorite = demanderPriorite();
         if (priorite == null) {
-            System.out.println("Opération annulée. Aucune tâche n'a été ajoutée.");
+            System.out.println(MESSAGE_AJOUT_ANNULE);
             return null;
         }
 
@@ -120,7 +118,7 @@ public class SaisieUtilisateur {
     public Tache ajouterTacheEcheanceInteractive(GestionnaireTaches gestionnaire) {
         String titre = demanderTitre();
         if (titre == null) {
-            System.out.println("Opération annulée. Aucune tâche n'a été ajoutée.");
+            System.out.println(MESSAGE_AJOUT_ANNULE);
             return null;
         }
 
@@ -130,7 +128,7 @@ public class SaisieUtilisateur {
             String saisie = scanner.nextLine();
 
             if (estAnnulation(saisie)) {
-                System.out.println("Opération annulée. Aucune tâche n'a été ajoutée.");
+                System.out.println(MESSAGE_AJOUT_ANNULE);
                 return null;
             }
 
