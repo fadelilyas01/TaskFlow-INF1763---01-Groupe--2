@@ -5,6 +5,17 @@ package ca.inf1763.taskflow;
  */
 public class Main {
 
+    private static final String OPTION_AJOUTER_TITRE = "1";
+    private static final String OPTION_AJOUTER_PRIORITE = "2";
+    private static final String OPTION_AJOUTER_ECHEANCE = "3";
+    private static final String OPTION_AFFICHER = "4";
+    private static final String OPTION_MARQUER_TERMINEE = "5";
+    private static final String OPTION_MODIFIER_PRIORITE = "6";
+    private static final String OPTION_MODIFIER_ECHEANCE = "7";
+    private static final String OPTION_RETIRER_ECHEANCE = "8";
+    private static final String OPTION_SAUVEGARDER = "9";
+    private static final String OPTION_QUITTER = "0";
+
     public static void main(String[] args) {
         java.util.Scanner scanner = new java.util.Scanner(System.in);
         GestionnaireFichier gestionnaireFichier = new GestionnaireFichier();
@@ -40,34 +51,34 @@ public class Main {
             String choix = scanner.nextLine().trim();
 
             switch (choix) {
-                case "1":
+                case OPTION_AJOUTER_TITRE:
                     saisieUtilisateur.ajouterTacheTitreInteractive(gestionnaireTaches);
                     break;
-                case "2":
+                case OPTION_AJOUTER_PRIORITE:
                     saisieUtilisateur.ajouterTachePrioriteInteractive(gestionnaireTaches);
                     break;
-                case "3":
+                case OPTION_AJOUTER_ECHEANCE:
                     saisieUtilisateur.ajouterTacheEcheanceInteractive(gestionnaireTaches);
                     break;
-                case "4":
+                case OPTION_AFFICHER:
                     vue.afficherTaches(gestionnaireTaches.getTaches());
                     break;
-                case "5":
+                case OPTION_MARQUER_TERMINEE:
                     saisieUtilisateur.marquerTermineeInteractive(gestionnaireTaches);
                     break;
-                case "6":
+                case OPTION_MODIFIER_PRIORITE:
                     saisieUtilisateur.modifierPrioriteInteractive(gestionnaireTaches);
                     break;
-                case "7":
+                case OPTION_MODIFIER_ECHEANCE:
                     saisieUtilisateur.modifierEcheanceInteractive(gestionnaireTaches);
                     break;
-                case "8":
+                case OPTION_RETIRER_ECHEANCE:
                     saisieUtilisateur.retirerEcheanceInteractive(gestionnaireTaches);
                     break;
-                case "9":
+                case OPTION_SAUVEGARDER:
                     saisieUtilisateur.sauvegarderInteractive(gestionnaireTaches, gestionnaireFichier);
                     break;
-                case "0":
+                case OPTION_QUITTER:
                     vue.afficherAuRevoir();
                     continuer = false;
                     break;
