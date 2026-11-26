@@ -17,6 +17,7 @@ public final class TaskCsvSerializer {
 
     public static final String SEPARATEUR_CSV = ",";
     public static final String ENTETE_CSV = "id,titre,priorite,echeance,statut";
+    public static final int NB_COLONNES_CSV = 5;
 
     public static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter
             .ofPattern("uuuu-MM-dd")
@@ -60,9 +61,9 @@ public final class TaskCsvSerializer {
             throws FichierCorrompuException {
 
         List<String> colonnes = parserLigneCsv(ligne);
-        if (colonnes.size() != 5) {
+        if (colonnes.size() != NB_COLONNES_CSV) {
             throw new FichierCorrompuException("Ligne " + noLigne + " mal formée dans '" + cheminFichier
-                    + "' : attendu 5 colonnes, trouvé " + colonnes.size() + " colonne(s). Ligne : [" + ligne + "]");
+                    + "' : attendu " + NB_COLONNES_CSV + " colonnes, trouvé " + colonnes.size() + " colonne(s). Ligne : [" + ligne + "]");
         }
 
         // 1. Validation de l'identifiant (id)
