@@ -6,11 +6,15 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Scanner;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * Gère les interactions et saisies utilisateur en ligne de commande.
  */
 public class SaisieUtilisateur {
 
+    private static final Logger LOG = LoggerFactory.getLogger(SaisieUtilisateur.class);
     private static final String MOT_ANNULATION = "annuler";
     private static final String MESSAGE_AJOUT_ANNULE = "Opération annulée. Aucune tâche n'a été ajoutée.";
     private static final DateTimeFormatter FORMAT_DATE = TaskCsvSerializer.FORMAT_DATE;
@@ -48,6 +52,7 @@ public class SaisieUtilisateur {
 
         Tache tache = gestionnaire.ajouterTache(titre);
         System.out.println("Succès : Tâche ajoutée avec l'identifiant #" + tache.getId() + ".");
+        LOG.info("Tâche {} ajoutée", tache.getId());
         return tache;
     }
 
@@ -76,6 +81,7 @@ public class SaisieUtilisateur {
                 return Tache.Priorite.fromString(saisie.trim());
             } catch (IllegalArgumentException e) {
                 System.out.println("Erreur : Priorité invalide. Veuillez saisir 1 (Basse), 2 (Normale), 3 (Élevée) ou taper \"annuler\".");
+                LOG.warn("Priorité invalide refusée");
             }
         }
     }
@@ -103,6 +109,7 @@ public class SaisieUtilisateur {
 
         Tache tache = gestionnaire.ajouterTache(titre, priorite);
         System.out.println("Succès : Tâche ajoutée avec l'identifiant #" + tache.getId() + " (priorité : " + tache.getPriorite() + ").");
+        LOG.info("Tâche {} ajoutée avec la priorité {}", tache.getId(), tache.getPriorite());
         return tache;
     }
 
@@ -142,11 +149,13 @@ public class SaisieUtilisateur {
                 break;
             } catch (DateTimeParseException e) {
                 System.out.println("Erreur : Date invalide. Utilisez le format AAAA-MM-JJ (ex. 2026-11-15).");
+                LOG.warn("Date d'échéance invalide refusée");
             }
         }
 
         Tache tache = gestionnaire.ajouterTache(titre, echeance);
         System.out.println("Succès : Tâche ajoutée avec l'identifiant #" + tache.getId() + ".");
+        LOG.info("Tâche {} ajoutée", tache.getId());
         return tache;
     }
 
@@ -167,6 +176,7 @@ public class SaisieUtilisateur {
 
             if (saisie.trim().isEmpty()) {
                 System.out.println("Erreur : Le titre ne peut pas être vide. Veuillez réessayer ou taper \"annuler\".");
+                LOG.warn("Titre vide refusé");
                 continue;
             }
 
@@ -196,12 +206,14 @@ public class SaisieUtilisateur {
             id = Integer.parseInt(saisie.trim());
         } catch (NumberFormatException e) {
             System.out.println("Erreur : L'identifiant doit être un entier numérique valide.");
+            LOG.warn("Identifiant non numérique refusé");
             return null;
         }
 
         Tache tache = gestionnaire.trouverTacheParId(id);
         if (tache == null) {
             System.out.println("Erreur : Aucune tâche trouvée avec l'identifiant #" + id + ".");
+            LOG.warn("Identifiant inconnu : {}", id);
             return null;
         }
 
@@ -226,13 +238,16 @@ public class SaisieUtilisateur {
         switch (resultat) {
             case SUCCES:
                 System.out.println("Succès : La tâche #" + id + " (\"" + tache.getTitre() + "\") a été marquée comme terminée.");
+                LOG.info("Tâche {} marquée comme terminée", id);
                 return true;
             case DEJA_TERMINEE:
                 System.out.println("Information : La tâche #" + id + " (\"" + tache.getTitre() + "\") est déjà marquée comme terminée.");
+                LOG.warn("Tâche {} déjà terminée", id);
                 return true;
             case INTROUVABLE:
             default:
                 System.out.println("Erreur : Aucune tâche trouvée avec l'identifiant #" + id + ".");
+                LOG.warn("Identifiant inconnu : {}", id);
                 return false;
         }
     }
@@ -259,6 +274,7 @@ public class SaisieUtilisateur {
         boolean succes = gestionnaire.retirerEcheance(id);
         if (succes) {
             System.out.println("Succès : L'échéance de la tâche #" + id + " (\"" + tache.getTitre() + "\") a été retirée avec succès.");
+            LOG.info("Échéance de la tâche {} retirée", id);
             return true;
         }
         return false;
@@ -288,6 +304,7 @@ public class SaisieUtilisateur {
         boolean succes = gestionnaire.modifierPriorite(id, nouvellePriorite);
         if (succes) {
             System.out.println("Succès : La priorité de la tâche #" + id + " a été modifiée à " + nouvellePriorite + ".");
+            LOG.info("Priorité de la tâche {} modifiée à {}", id, nouvellePriorite);
             return true;
         }
         return false;
@@ -324,6 +341,7 @@ public class SaisieUtilisateur {
 
             if (saisieDate.trim().isEmpty()) {
                 System.out.println("Erreur : Veuillez saisir une date au format AAAA-MM-JJ (ex. 2026-11-15) ou taper \"annuler\".");
+                LOG.warn("Date d'échéance vide refusée");
                 continue;
             }
 
@@ -332,12 +350,14 @@ public class SaisieUtilisateur {
                 break;
             } catch (DateTimeParseException e) {
                 System.out.println("Erreur : Date invalide. Utilisez le format AAAA-MM-JJ (ex. 2026-11-15).");
+                LOG.warn("Date d'échéance invalide refusée");
             }
         }
 
         boolean succes = gestionnaire.modifierEcheance(id, nouvelleEcheance);
         if (succes) {
             System.out.println("Succès : L'échéance de la tâche #" + id + " a été mise à jour au " + nouvelleEcheance + ".");
+            LOG.info("Échéance de la tâche {} mise à jour", id);
             return true;
         }
         return false;
@@ -356,6 +376,7 @@ public class SaisieUtilisateur {
             gestionnaireTaches.sauvegarder(gestionnaireFichier);
             System.out.println("Sauvegarde réussie : " + nbTaches + " tâche(s) enregistrée(s) avec succès dans "
                     + gestionnaireFichier.getCheminFichier() + ".");
+            LOG.info("Sauvegarde réussie : {} tâche(s)", nbTaches);
             return true;
         } catch (java.io.FileNotFoundException e) {
             // Couvre les cas de permissions restreintes ou de chemin inaccessible/inexistant (US-12).
@@ -363,14 +384,23 @@ public class SaisieUtilisateur {
                     + gestionnaireFichier.getCheminFichier()
                     + "\" (permissions restreintes ou chemin invalide). Aucune tâche n'a été enregistrée.");
             System.out.println("Détail : " + e.getMessage());
+            journaliserEchecSauvegarde(e);
             return false;
         } catch (java.io.IOException e) {
             // Toute autre erreur d'entrée/sortie survenue pendant l'écriture (US-12).
             System.out.println("Échec de la sauvegarde : une erreur d'entrée/sortie est survenue. "
                     + "Aucune tâche n'a été enregistrée.");
             System.out.println("Détail : " + e.getMessage());
+            journaliserEchecSauvegarde(e);
             return false;
         }
+    }
+
+    private void journaliserEchecSauvegarde(java.io.IOException erreur) {
+        // Le message d'une exception d'E/S peut contenir un chemin personnel.
+        java.io.IOException erreurSansDonnees = new java.io.IOException(erreur.getClass().getName());
+        erreurSansDonnees.setStackTrace(erreur.getStackTrace());
+        LOG.error("Échec de la sauvegarde", erreurSansDonnees);
     }
 
     /**

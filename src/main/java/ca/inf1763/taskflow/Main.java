@@ -1,10 +1,17 @@
 package ca.inf1763.taskflow;
 
+import java.io.IOException;
+import java.util.Scanner;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * Point d'entrée principal de l'application TaskFlow.
  */
 public class Main {
 
+    private static final Logger LOG = LoggerFactory.getLogger(Main.class);
     private static final String OPTION_AJOUTER_TITRE = "1";
     private static final String OPTION_AJOUTER_PRIORITE = "2";
     private static final String OPTION_AJOUTER_ECHEANCE = "3";
@@ -17,7 +24,16 @@ public class Main {
     private static final String OPTION_QUITTER = "0";
 
     public static void main(String[] args) {
-        java.util.Scanner scanner = new java.util.Scanner(System.in);
+        LOG.info("Démarrage de TaskFlow");
+        try {
+            executer();
+        } finally {
+            LOG.info("Arrêt de TaskFlow");
+        }
+    }
+
+    private static void executer() {
+        Scanner scanner = new Scanner(System.in);
         GestionnaireFichier gestionnaireFichier = new GestionnaireFichier();
         GestionnaireTaches gestionnaireTaches = new GestionnaireTaches();
         SaisieUtilisateur saisieUtilisateur = new SaisieUtilisateur(scanner);
@@ -25,6 +41,7 @@ public class Main {
         // US-11 & US-09 : Rechargement des données et vérification de conformité
         try {
             int nbTaches = gestionnaireTaches.chargerAutomatiquement(gestionnaireFichier);
+            LOG.info("{} tâche(s) rechargée(s)", nbTaches);
             if (nbTaches > 0) {
                 System.out.println("Données rechargées avec succès : " + nbTaches + " tâche(s) présente(s).");
                 afficherResumeTaches(gestionnaireTaches, nbTaches);
@@ -32,11 +49,13 @@ public class Main {
                 System.out.println("Aucune donnée préexistante : démarrage avec une liste de tâches vide.");
             }
         } catch (FichierCorrompuException e) {
+            LOG.error("Fichier de données corrompu ou mal formé");
             System.err.println("ERREUR CRITIQUE [US-11] : Le fichier de données est corrompu ou mal formé.");
             System.err.println("Cause : " + e.getMessage());
             System.err.println("Interruption immédiate du démarrage pour préserver l'intégrité de vos données.");
             return;
-        } catch (Exception e) {
+        } catch (IOException e) {
+            LOG.error("Erreur d'accès au fichier de données");
             System.err.println("Erreur d'accès au fichier de données : " + e.getMessage());
             return;
         }
@@ -84,6 +103,7 @@ public class Main {
                     break;
                 default:
                     System.out.println("Option invalide. Veuillez saisir un chiffre entre 0 et 9.");
+                    LOG.warn("Option de menu invalide refusée");
             }
         }
     }
