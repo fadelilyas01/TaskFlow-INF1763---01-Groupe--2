@@ -26,10 +26,10 @@ public class Main {
 
         // US-11 & US-09 : Rechargement des données et vérification de conformité
         try {
-            int nbTaches = gestionnaireTaches.chargerAutomatiquement(gestionnaireFichier);
-            if (nbTaches > 0) {
-                vue.afficherDonneesRechargees(nbTaches);
-                vue.afficherResumeTaches(gestionnaireTaches.getTaches(), nbTaches);
+            int nombreTachesRechargees = gestionnaireTaches.chargerAutomatiquement(gestionnaireFichier);
+            if (nombreTachesRechargees > 0) {
+                vue.afficherDonneesRechargees(nombreTachesRechargees);
+                vue.afficherResumeTaches(gestionnaireTaches.getTaches(), nombreTachesRechargees);
             } else {
                 vue.afficherDemarrageSansDonnees();
             }
