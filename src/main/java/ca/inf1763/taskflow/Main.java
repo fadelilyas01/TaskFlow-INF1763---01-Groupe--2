@@ -9,34 +9,34 @@ public class Main {
         java.util.Scanner scanner = new java.util.Scanner(System.in);
         GestionnaireFichier gestionnaireFichier = new GestionnaireFichier();
         GestionnaireTaches gestionnaireTaches = new GestionnaireTaches();
-        SaisieUtilisateur saisieUtilisateur = new SaisieUtilisateur(scanner);
+
+        VueConsole vue = new VueConsole();
+        SaisieUtilisateur saisieUtilisateur = new SaisieUtilisateur(scanner, vue);
 
         // US-11 & US-09 : Rechargement des données et vérification de conformité
         try {
             int nbTaches = gestionnaireTaches.chargerAutomatiquement(gestionnaireFichier);
             if (nbTaches > 0) {
-                System.out.println("Données rechargées avec succès : " + nbTaches + " tâche(s) présente(s).");
-                afficherResumeTaches(gestionnaireTaches, nbTaches);
+                vue.afficherDonneesRechargees(nbTaches);
+                vue.afficherResumeTaches(gestionnaireTaches.getTaches(), nbTaches);
             } else {
-                System.out.println("Aucune donnée préexistante : démarrage avec une liste de tâches vide.");
+                vue.afficherDemarrageSansDonnees();
             }
         } catch (FichierCorrompuException e) {
-            System.err.println("ERREUR CRITIQUE [US-11] : Le fichier de données est corrompu ou mal formé.");
-            System.err.println("Cause : " + e.getMessage());
-            System.err.println("Interruption immédiate du démarrage pour préserver l'intégrité de vos données.");
+            vue.afficherFichierCorrompu(e.getMessage());
             return;
         } catch (Exception e) {
-            System.err.println("Erreur d'accès au fichier de données : " + e.getMessage());
+            vue.afficherErreurAccesFichier(e.getMessage());
             return;
         }
 
-        System.out.println("=== TaskFlow démarré avec succès ===");
+        vue.afficherBanniereDemarrage();
 
         boolean continuer = true;
 
         while (continuer) {
-            afficherMenu();
-            System.out.print("Choisissez une option (0-9) : ");
+            vue.afficherMenu();
+            vue.afficherInviteChoix();
             String choix = scanner.nextLine().trim();
 
             switch (choix) {
@@ -50,7 +50,7 @@ public class Main {
                     saisieUtilisateur.ajouterTacheEcheanceInteractive(gestionnaireTaches);
                     break;
                 case "4":
-                    saisieUtilisateur.afficherTaches(gestionnaireTaches);
+                    vue.afficherTaches(gestionnaireTaches.getTaches());
                     break;
                 case "5":
                     saisieUtilisateur.marquerTermineeInteractive(gestionnaireTaches);
@@ -68,60 +68,12 @@ public class Main {
                     saisieUtilisateur.sauvegarderInteractive(gestionnaireTaches, gestionnaireFichier);
                     break;
                 case "0":
-                    System.out.println("\nMerci d'avoir utilisé TaskFlow. Au revoir !");
+                    vue.afficherAuRevoir();
                     continuer = false;
                     break;
                 default:
-                    System.out.println("Option invalide. Veuillez saisir un chiffre entre 0 et 9.");
+                    vue.afficherOptionInvalide();
             }
         }
-    }
-
-    private static void afficherMenu() {
-        System.out.println("\n----------------- Menu TaskFlow -----------------");
-        System.out.println(" 1. Ajouter une tâche (titre seul)");
-        System.out.println(" 2. Ajouter une tâche (avec priorité)");
-        System.out.println(" 3. Ajouter une tâche (avec échéance)");
-        System.out.println(" 4. Afficher la liste des tâches");
-        System.out.println(" 5. Marquer une tâche comme terminée");
-        System.out.println(" 6. Modifier la priorité d'une tâche");
-        System.out.println(" 7. Modifier/attribuer l'échéance d'une tâche");
-        System.out.println(" 8. Retirer l'échéance d'une tâche");
-        System.out.println(" 9. Sauvegarder les tâches dans le fichier local");
-        System.out.println(" 0. Quitter");
-        System.out.println("-------------------------------------------------");
-    }
-
-    /**
-     * Affiche un résumé statistique des tâches rechargées selon leur statut (US-09).
-     * Contribution de Serigne Fallou : enrichissement visuel du démarrage de l'application.
-     *
-     * @param gestionnaireTaches le gestionnaire contenant les tâches rechargées.
-     * @param total              le nombre total de tâches rechargées.
-     */
-    private static void afficherResumeTaches(GestionnaireTaches gestionnaireTaches, int total) {
-        int aFaire = 0;
-        int enCours = 0;
-        int terminees = 0;
-
-        for (Tache t : gestionnaireTaches.getTaches()) {
-            switch (t.getStatut()) {
-                case A_FAIRE:
-                    aFaire++;
-                    break;
-                case EN_COURS:
-                    enCours++;
-                    break;
-                case TERMINEE:
-                    terminees++;
-                    break;
-            }
-        }
-
-        System.out.println("=== Résumé des tâches rechargées ===");
-        System.out.println("À faire   : " + aFaire);
-        System.out.println("En cours  : " + enCours);
-        System.out.println("Terminées : " + terminees);
-        System.out.println("Total     : " + total);
     }
 }
