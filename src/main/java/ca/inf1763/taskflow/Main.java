@@ -17,22 +17,20 @@ public class Main {
         try {
             int nbTaches = gestionnaireTaches.chargerAutomatiquement(gestionnaireFichier);
             if (nbTaches > 0) {
-                System.out.println("Données rechargées avec succès : " + nbTaches + " tâche(s) présente(s).");
-                afficherResumeTaches(gestionnaireTaches, nbTaches);
+                vue.afficherDonneesRechargees(nbTaches);
+                vue.afficherResumeTaches(gestionnaireTaches.getTaches(), nbTaches);
             } else {
-                System.out.println("Aucune donnée préexistante : démarrage avec une liste de tâches vide.");
+                vue.afficherDemarrageSansDonnees();
             }
         } catch (FichierCorrompuException e) {
-            System.err.println("ERREUR CRITIQUE [US-11] : Le fichier de données est corrompu ou mal formé.");
-            System.err.println("Cause : " + e.getMessage());
-            System.err.println("Interruption immédiate du démarrage pour préserver l'intégrité de vos données.");
+            vue.afficherFichierCorrompu(e.getMessage());
             return;
         } catch (Exception e) {
-            System.err.println("Erreur d'accès au fichier de données : " + e.getMessage());
+            vue.afficherErreurAccesFichier(e.getMessage());
             return;
         }
 
-        System.out.println("=== TaskFlow démarré avec succès ===");
+        vue.afficherBanniereDemarrage();
 
         boolean continuer = true;
 
@@ -77,38 +75,5 @@ public class Main {
                     vue.afficherOptionInvalide();
             }
         }
-    }
-
-    /**
-     * Affiche un résumé statistique des tâches rechargées selon leur statut (US-09).
-     * Contribution de Serigne Fallou : enrichissement visuel du démarrage de l'application.
-     *
-     * @param gestionnaireTaches le gestionnaire contenant les tâches rechargées.
-     * @param total              le nombre total de tâches rechargées.
-     */
-    private static void afficherResumeTaches(GestionnaireTaches gestionnaireTaches, int total) {
-        int aFaire = 0;
-        int enCours = 0;
-        int terminees = 0;
-
-        for (Tache t : gestionnaireTaches.getTaches()) {
-            switch (t.getStatut()) {
-                case A_FAIRE:
-                    aFaire++;
-                    break;
-                case EN_COURS:
-                    enCours++;
-                    break;
-                case TERMINEE:
-                    terminees++;
-                    break;
-            }
-        }
-
-        System.out.println("=== Résumé des tâches rechargées ===");
-        System.out.println("À faire   : " + aFaire);
-        System.out.println("En cours  : " + enCours);
-        System.out.println("Terminées : " + terminees);
-        System.out.println("Total     : " + total);
     }
 }
