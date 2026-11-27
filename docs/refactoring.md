@@ -89,7 +89,7 @@ Au moins 6 mauvaises odeurs réparties sur au moins 4 types différents :
 | :---: | :--- | :--- | :--- | :--- | :--- |
 | **R1** | Couplage fort & Faible cohésion | `GestionnaireFichier.java`, `GestionnaireTaches.java` | La persistance CSV est imbriquée avec la logique métier du domaine, compliquant les tests et l'évolution. | Extract Class (`TaskCsvSerializer`) | PR #44 |
 | **R2** | Chaînes et nombres magiques | `Tache.java`, `SaisieUtilisateur.java`, `Main.java` | Formats de dates `"yyyy-MM-dd"`, délimiteurs et libellés dupliqués en dur avec risques d'incohérences. | Replace Magic with Constant / Enum | PR #47 |
-| **R3** | Méthodes trop longues | `SaisieUtilisateur.java` | Boucles de saisie, gestion des erreurs et conversions regroupées dans des méthodes denses. | Extract Method | PR #... |
+| **R3** | Méthodes trop longues | `SaisieUtilisateur.java` | Boucles de saisie, gestion des erreurs et conversions regroupées dans des méthodes denses. | Extract Method | PR #49 |
 | **R4** | Responsabilités mélangées | `Main.java`, `SaisieUtilisateur.java` | Multiples `System.out.println` éparpillés au lieu d'une interface de présentation unifiée. | Extract Class (`VueConsole`) | PR #48 |
 | **R5** | Noms mystérieux | `GestionnaireTaches.java`, `Tache.java` | Identificateurs à une lettre ou paramètres ambigus nuisant à la compréhension immédiate. | Rename | PR #43 |
 | **R6** | Code dupliqué | `GestionnaireTaches.java`, `SaisieUtilisateur.java` | Logique de validation d'existence et de recherche de tâche répétée dans plusieurs méthodes. | Extract Method / Unify Validation | PR #45 |
@@ -174,17 +174,87 @@ switch (choix) {
 
 ---
 
-### 3.3 Refactoring R3 — Extraction de méthodes
-- **Lien vers la Pull Request :** PR #...
+### 3.3 Refactoring R3 — Extraction de méthodes et découpage des méthodes trop longues
+- **Lien vers la Pull Request :** PR #49
+- **Refactorings appliqués :** Extract Method, Introduce Parameter Object / Record (`ResultatSaisieDate`), Decompose Conditional / Loop.
 - **Avant :**
 ```java
-// Méthode longue combinant saisie et validation
+// Dans SaisieUtilisateur.java (v1.0.0) : méthodes longues combinant saisie, boucles while infinies, parsing et gestion d'erreurs
+public Tache ajouterTacheEcheanceInteractive(GestionnaireTaches gestionnaire) {
+    String titre = demanderTitre();
+    if (titre == null) {
+        vue.afficherAjoutAnnule();
+        return null;
+    }
+
+    LocalDate echeance;
+    while (true) {
+        vue.afficherInviteEcheance();
+        String saisie = scanner.nextLine();
+        if (estAnnulation(saisie)) {
+            vue.afficherAjoutAnnule();
+            return null;
+        }
+        if (saisie.trim().isEmpty()) {
+            echeance = null;
+            break;
+        }
+        try {
+            echeance = LocalDate.parse(saisie.trim(), FORMAT_DATE);
+            break;
+        } catch (DateTimeParseException e) {
+            vue.afficherErreurDate();
+        }
+    }
+    Tache tache = gestionnaire.ajouterTache(titre, echeance);
+    vue.afficherTacheAjoutee(tache.getId());
+    return tache;
+}
 ```
 - **Après :**
 ```java
-// Méthodes courtes ciblées à responsabilité unique
+// Découpage en méthodes modulaires à responsabilité unique :
+// 1. Extraction du parsing de date strict
+public LocalDate parserDate(String saisieTexte) throws DateTimeParseException {
+    return LocalDate.parse(saisieTexte.trim(), FORMAT_DATE);
+}
+
+// 2. Extraction de la boucle de saisie d'échéance optionnelle avec type scellé ResultatSaisieDate
+public ResultatSaisieDate demanderDateOptionnelle() {
+    while (true) {
+        vue.afficherInviteEcheance();
+        String saisie = scanner.nextLine();
+        if (estAnnulation(saisie)) return ResultatSaisieDate.annuler();
+        if (saisie.trim().isEmpty()) return ResultatSaisieDate.avecDate(null);
+        try {
+            return ResultatSaisieDate.avecDate(parserDate(saisie));
+        } catch (DateTimeParseException e) {
+            vue.afficherErreurDate();
+        }
+    }
+}
+
+// 3. Extraction de la méthode de saisie obligatoire pour modification d'échéance
+public LocalDate demanderDateValide() { ... }
+
+// 4. Méthode interactive épurée orchestrant l'enchaînement sans boucles imbriquées
+public Tache ajouterTacheEcheanceInteractive(GestionnaireTaches gestionnaire) {
+    String titre = demanderTitreValide();
+    if (titre == null) {
+        vue.afficherAjoutAnnule();
+        return null;
+    }
+    ResultatSaisieDate resultatDate = demanderDateOptionnelle();
+    if (resultatDate.estAnnule()) {
+        vue.afficherAjoutAnnule();
+        return null;
+    }
+    Tache tache = gestionnaire.ajouterTache(titre, resultatDate.date());
+    vue.afficherTacheAjoutee(tache.getId());
+    return tache;
+}
 ```
-- **Ce que le changement facilite pour la suite :** Améliore la lisibilité et rend chaque sous-étape testable unitairement.
+- **Ce que le changement facilite pour la suite :** Réduit considérablement la complexité cyclomatique des méthodes de saisie. Chaque sous-étape (saisie du titre, demande de date, parsing, validation de priorité) devient isolée, réutilisable et testable unitairement sans dépendre du flux complet de l'application console.
 
 ---
 
