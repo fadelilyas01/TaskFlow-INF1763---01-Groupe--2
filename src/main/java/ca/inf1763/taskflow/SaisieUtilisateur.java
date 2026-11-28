@@ -16,6 +16,19 @@ public class SaisieUtilisateur {
     private final Scanner scanner;
     private final VueConsole vue;
 
+    /**
+     * Représente le résultat d'une saisie de date d'échéance optionnelle (US-03).
+     */
+    public record ResultatSaisieDate(boolean estAnnule, LocalDate date) {
+        public static ResultatSaisieDate annuler() {
+            return new ResultatSaisieDate(true, null);
+        }
+
+        public static ResultatSaisieDate avecDate(LocalDate date) {
+            return new ResultatSaisieDate(false, date);
+        }
+    }
+
     public SaisieUtilisateur() {
         this(new Scanner(System.in));
     }
@@ -37,34 +50,55 @@ public class SaisieUtilisateur {
     }
 
     /**
-     * Permet à l'utilisateur d'ajouter une nouvelle tâche en ne saisissant qu'un titre (US-01).
-     * Le titre est redemandé tant qu'il est vide ou composé uniquement d'espaces ;
-     * l'utilisateur peut taper "annuler" à tout moment pour abandonner l'ajout sans créer de tâche.
+     * Parse une chaîne de caractères en date LocalDate selon le format strict de l'application.
      *
-     * @param gestionnaire le gestionnaire de tâches auquel ajouter la tâche.
-     * @return la tâche créée, ou null si l'utilisateur a annulé.
+     * @param saisieTexte la chaîne représentant la date.
+     * @return la date parsée.
+     * @throws DateTimeParseException si le format ou les valeurs de date sont invalides.
      */
-    public Tache ajouterTacheTitreInteractive(GestionnaireTaches gestionnaire) {
-        String titre = demanderTitre();
-        if (titre == null) {
-            vue.afficherAjoutAnnule();
-            return null;
-        }
-
-        Tache tache = gestionnaire.ajouterTache(titre);
-        vue.afficherTacheAjoutee(tache.getId());
-        return tache;
+    public LocalDate parserDate(String saisieTexte) throws DateTimeParseException {
+        return LocalDate.parse(saisieTexte.trim(), FORMAT_DATE);
     }
 
     /**
-     * Demande la priorité de la tâche en console (US-02).
+     * Demande et valide un titre de tâche en console (US-01).
+     * Redemande tant que le titre est vide ou composé uniquement d'espaces.
+     *
+     * @return le titre saisi, ou null si l'utilisateur a saisi "annuler".
+     */
+    public String demanderTitreValide() {
+        while (true) {
+            vue.afficherInviteTitre();
+            String saisie = scanner.nextLine();
+
+            if (estAnnulation(saisie)) {
+                return null;
+            }
+
+            if (saisie.trim().isEmpty()) {
+                vue.afficherErreurTitreVide();
+                continue;
+            }
+
+            return saisie.trim();
+        }
+    }
+
+    /**
+     * Raccourci vers {@link #demanderTitreValide()} pour préserver la compatibilité.
+     */
+    public String demanderTitre() {
+        return demanderTitreValide();
+    }
+
+    /**
+     * Demande et valide la priorité de la tâche en console (US-02).
      * Accepte 1/Basse, 2/Normale, 3/Élevée (insensible à la casse).
      * Une entrée vide (Entrée seule) sélectionne la priorité NORMALE par défaut.
-     * L'utilisateur peut taper "annuler" pour interrompre l'opération.
      *
      * @return la priorité choisie, ou null si l'utilisateur a annulé.
      */
-    public Tache.Priorite demanderPriorite() {
+    public Tache.Priorite demanderPrioriteValide() {
         while (true) {
             vue.afficherInvitePriorite();
             String saisie = scanner.nextLine();
@@ -86,6 +120,88 @@ public class SaisieUtilisateur {
     }
 
     /**
+     * Raccourci vers {@link #demanderPrioriteValide()} pour préserver la compatibilité.
+     */
+    public Tache.Priorite demanderPriorite() {
+        return demanderPrioriteValide();
+    }
+
+    /**
+     * Demande une date d'échéance optionnelle lors de la création d'une tâche (US-03).
+     * Une entrée vide correspond à l'absence d'échéance.
+     *
+     * @return le résultat de saisie indiquant l'annulation ou la date choisie.
+     */
+    public ResultatSaisieDate demanderDateOptionnelle() {
+        while (true) {
+            vue.afficherInviteEcheance();
+            String saisie = scanner.nextLine();
+
+            if (estAnnulation(saisie)) {
+                return ResultatSaisieDate.annuler();
+            }
+
+            if (saisie.trim().isEmpty()) {
+                return ResultatSaisieDate.avecDate(null);
+            }
+
+            try {
+                return ResultatSaisieDate.avecDate(parserDate(saisie));
+            } catch (DateTimeParseException e) {
+                vue.afficherErreurDate();
+            }
+        }
+    }
+
+    /**
+     * Demande une date d'échéance valide et obligatoire (US-06).
+     * Refuse les entrées vides et redemande jusqu'à obtention d'une date valide ou annulation.
+     *
+     * @return la nouvelle date saisie, ou null en cas d'annulation.
+     */
+    public LocalDate demanderDateValide() {
+        while (true) {
+            vue.afficherInviteNouvelleEcheance();
+            String saisieDate = scanner.nextLine();
+
+            if (estAnnulation(saisieDate)) {
+                return null;
+            }
+
+            if (saisieDate.trim().isEmpty()) {
+                vue.afficherErreurDateVide();
+                continue;
+            }
+
+            try {
+                return parserDate(saisieDate);
+            } catch (DateTimeParseException e) {
+                vue.afficherErreurDate();
+            }
+        }
+    }
+
+    /**
+     * Permet à l'utilisateur d'ajouter une nouvelle tâche en ne saisissant qu'un titre (US-01).
+     * Le titre est redemandé tant qu'il est vide ou composé uniquement d'espaces ;
+     * l'utilisateur peut taper "annuler" à tout moment pour abandonner l'ajout sans créer de tâche.
+     *
+     * @param gestionnaire le gestionnaire de tâches auquel ajouter la tâche.
+     * @return la tâche créée, ou null si l'utilisateur a annulé.
+     */
+    public Tache ajouterTacheTitreInteractive(GestionnaireTaches gestionnaire) {
+        String titre = demanderTitreValide();
+        if (titre == null) {
+            vue.afficherAjoutAnnule();
+            return null;
+        }
+
+        Tache tache = gestionnaire.ajouterTache(titre);
+        vue.afficherTacheAjoutee(tache.getId());
+        return tache;
+    }
+
+    /**
      * Permet à l'utilisateur d'ajouter une nouvelle tâche en spécifiant son titre et sa priorité (US-02).
      * Si l'utilisateur appuie sur Entrée à la priorité, la valeur NORMALE est appliquée par défaut.
      * L'utilisateur peut annuler à tout moment (au titre ou à la priorité).
@@ -94,13 +210,13 @@ public class SaisieUtilisateur {
      * @return la tâche créée, ou null si annulé.
      */
     public Tache ajouterTachePrioriteInteractive(GestionnaireTaches gestionnaire) {
-        String titre = demanderTitre();
+        String titre = demanderTitreValide();
         if (titre == null) {
             vue.afficherAjoutAnnule();
             return null;
         }
 
-        Tache.Priorite priorite = demanderPriorite();
+        Tache.Priorite priorite = demanderPrioriteValide();
         if (priorite == null) {
             vue.afficherAjoutAnnule();
             return null;
@@ -121,62 +237,21 @@ public class SaisieUtilisateur {
      * @return la tâche créée, ou null si l'utilisateur a annulé.
      */
     public Tache ajouterTacheEcheanceInteractive(GestionnaireTaches gestionnaire) {
-        String titre = demanderTitre();
+        String titre = demanderTitreValide();
         if (titre == null) {
             vue.afficherAjoutAnnule();
             return null;
         }
 
-        LocalDate echeance;
-        while (true) {
-            vue.afficherInviteEcheance();
-            String saisie = scanner.nextLine();
-
-            if (estAnnulation(saisie)) {
-                vue.afficherAjoutAnnule();
-                return null;
-            }
-
-            if (saisie.trim().isEmpty()) {
-                echeance = null;
-                break;
-            }
-
-            try {
-                echeance = LocalDate.parse(saisie.trim(), FORMAT_DATE);
-                break;
-            } catch (DateTimeParseException e) {
-                vue.afficherErreurDate();
-            }
+        ResultatSaisieDate resultatDate = demanderDateOptionnelle();
+        if (resultatDate.estAnnule()) {
+            vue.afficherAjoutAnnule();
+            return null;
         }
 
-        Tache tache = gestionnaire.ajouterTache(titre, echeance);
+        Tache tache = gestionnaire.ajouterTache(titre, resultatDate.date());
         vue.afficherTacheAjoutee(tache.getId());
         return tache;
-    }
-
-    /**
-     * Demande un titre de tâche en console. Redemande tant que le titre est vide ou composé
-     * uniquement d'espaces ; l'utilisateur peut taper "annuler" pour abandonner.
-     *
-     * @return le titre saisi (débarrassé des espaces superflus), ou null si annulé.
-     */
-    private String demanderTitre() {
-        while (true) {
-            vue.afficherInviteTitre();
-            String saisie = scanner.nextLine();
-
-            if (estAnnulation(saisie)) {
-                return null;
-            }
-
-            if (saisie.trim().isEmpty()) {
-                vue.afficherErreurTitreVide();
-                continue;
-            }
-
-            return saisie.trim();
-        }
     }
 
     /**
@@ -214,6 +289,24 @@ public class SaisieUtilisateur {
     }
 
     /**
+     * Traite l'affichage et le statut de retour suite au marquage d'une tâche comme terminée.
+     */
+    private boolean traiterResultatMarquage(GestionnaireTaches.ResultatMarquageTerminee resultat, int id, String titre) {
+        switch (resultat) {
+            case SUCCES:
+                vue.afficherTacheTerminee(id, titre);
+                return true;
+            case DEJA_TERMINEE:
+                vue.afficherTacheDejaTerminee(id, titre);
+                return true;
+            case INTROUVABLE:
+            default:
+                vue.afficherErreurTacheIntrouvable(id);
+                return false;
+        }
+    }
+
+    /**
      * Permet à l'utilisateur de marquer une tâche comme terminée de manière interactive (US-04).
      *
      * @param gestionnaire le gestionnaire de tâches.
@@ -226,20 +319,7 @@ public class SaisieUtilisateur {
             return false;
         }
 
-        int id = tache.getId();
-        GestionnaireTaches.ResultatMarquageTerminee resultat = gestionnaire.marquerTerminee(id);
-        switch (resultat) {
-            case SUCCES:
-                vue.afficherTacheTerminee(id, tache.getTitre());
-                return true;
-            case DEJA_TERMINEE:
-                vue.afficherTacheDejaTerminee(id, tache.getTitre());
-                return true;
-            case INTROUVABLE:
-            default:
-                vue.afficherErreurTacheIntrouvable(id);
-                return false;
-        }
+        return traiterResultatMarquage(gestionnaire.marquerTerminee(tache.getId()), tache.getId(), tache.getTitre());
     }
 
     /**
@@ -284,7 +364,7 @@ public class SaisieUtilisateur {
 
         int id = tache.getId();
         vue.afficherSelectionPriorite(id, tache.getTitre(), tache.getPriorite());
-        Tache.Priorite nouvellePriorite = demanderPriorite();
+        Tache.Priorite nouvellePriorite = demanderPrioriteValide();
         if (nouvellePriorite == null) {
             vue.afficherPrioriteInchangee(tache.getPriorite());
             return false;
@@ -317,27 +397,10 @@ public class SaisieUtilisateur {
         String echeanceActuelle = (tache.getEcheance() != null) ? tache.getEcheance().toString() : "aucune";
         vue.afficherSelectionEcheance(id, tache.getTitre(), echeanceActuelle);
 
-        LocalDate nouvelleEcheance;
-        while (true) {
-            vue.afficherInviteNouvelleEcheance();
-            String saisieDate = scanner.nextLine();
-
-            if (estAnnulation(saisieDate)) {
-                vue.afficherEcheanceInchangee(echeanceActuelle);
-                return false;
-            }
-
-            if (saisieDate.trim().isEmpty()) {
-                vue.afficherErreurDateVide();
-                continue;
-            }
-
-            try {
-                nouvelleEcheance = LocalDate.parse(saisieDate.trim(), FORMAT_DATE);
-                break;
-            } catch (DateTimeParseException e) {
-                vue.afficherErreurDate();
-            }
+        LocalDate nouvelleEcheance = demanderDateValide();
+        if (nouvelleEcheance == null) {
+            vue.afficherEcheanceInchangee(echeanceActuelle);
+            return false;
         }
 
         boolean succes = gestionnaire.modifierEcheance(id, nouvelleEcheance);
