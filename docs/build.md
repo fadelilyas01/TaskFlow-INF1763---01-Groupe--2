@@ -36,6 +36,25 @@
 
 ---
 
+### 2.4 Journalisation et vérification
+TaskFlow utilise SLF4J et Logback pour écrire les événements dans `logs/taskflow.log`
+en UTF-8. Les messages du journal ne sont pas envoyés sur la console. Les titres
+des tâches et les chemins de fichiers ne sont pas consignés ; pour les erreurs
+de sauvegarde, le type et la pile de l'exception sont conservés sans son message.
+
+Sous Windows, depuis la racine du projet, lancer :
+
+```powershell
+.\verification\rejouer.ps1
+.\verification\tester_journalisation.ps1
+```
+
+Le premier script compare les six scénarios aux sorties de référence ; le second
+vérifie les niveaux de journalisation, la confidentialité et les erreurs. Les
+scripts utilisent le Maven Wrapper et isolent leurs données dans des dossiers temporaires.
+
+---
+
 ## 3. Artefact Exécutable et Cycle de Vie (Section 6.1)
 - **Plugin retenu :** `maven-shade-plugin`
 - **Objectif :** Assembler un Uber-JAR/Fat-JAR autonome contenant l'ensemble des classes du projet et des dépendances tierces.

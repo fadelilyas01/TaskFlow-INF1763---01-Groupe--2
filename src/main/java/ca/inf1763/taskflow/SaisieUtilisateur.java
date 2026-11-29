@@ -4,12 +4,15 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Scanner;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Gère les interactions et saisies utilisateur en ligne de commande.
  */
 public class SaisieUtilisateur {
 
+    private static final Logger LOG = LoggerFactory.getLogger(SaisieUtilisateur.class);
     private static final String MOT_ANNULATION = "annuler";
     private static final String MESSAGE_AJOUT_ANNULE = "Opération annulée. Aucune tâche n'a été ajoutée.";
     private static final DateTimeFormatter FORMAT_DATE = TaskCsvSerializer.FORMAT_DATE;
@@ -77,6 +80,7 @@ public class SaisieUtilisateur {
 
             if (saisie.trim().isEmpty()) {
                 vue.afficherErreurTitreVide();
+                LOG.warn("Titre vide refusé");
                 continue;
             }
 
@@ -115,6 +119,7 @@ public class SaisieUtilisateur {
                 return Tache.Priorite.fromString(saisie.trim());
             } catch (IllegalArgumentException e) {
                 vue.afficherErreurPriorite();
+                LOG.warn("Priorité invalide refusée");
             }
         }
     }
@@ -149,6 +154,7 @@ public class SaisieUtilisateur {
                 return ResultatSaisieDate.avecDate(parserDate(saisie));
             } catch (DateTimeParseException e) {
                 vue.afficherErreurDate();
+                LOG.warn("Date d'échéance invalide refusée");
             }
         }
     }
@@ -170,6 +176,7 @@ public class SaisieUtilisateur {
 
             if (saisieDate.trim().isEmpty()) {
                 vue.afficherErreurDateVide();
+                LOG.warn("Date d'échéance vide refusée");
                 continue;
             }
 
@@ -177,6 +184,7 @@ public class SaisieUtilisateur {
                 return parserDate(saisieDate);
             } catch (DateTimeParseException e) {
                 vue.afficherErreurDate();
+                LOG.warn("Date d'échéance invalide refusée");
             }
         }
     }
@@ -198,6 +206,7 @@ public class SaisieUtilisateur {
 
         Tache tache = gestionnaire.ajouterTache(titre);
         vue.afficherTacheAjoutee(tache.getId());
+        LOG.info("Tâche {} ajoutée", tache.getId());
         return tache;
     }
 
@@ -224,6 +233,7 @@ public class SaisieUtilisateur {
 
         Tache tache = gestionnaire.ajouterTache(titre, priorite);
         vue.afficherTacheAjoutee(tache.getId(), tache.getPriorite());
+        LOG.info("Tâche {} ajoutée avec la priorité {}", tache.getId(), tache.getPriorite());
         return tache;
     }
 
@@ -251,6 +261,7 @@ public class SaisieUtilisateur {
 
         Tache tache = gestionnaire.ajouterTache(titre, resultatDate.date());
         vue.afficherTacheAjoutee(tache.getId());
+        LOG.info("Tâche {} ajoutée", tache.getId());
         return tache;
     }
 
@@ -282,6 +293,7 @@ public class SaisieUtilisateur {
         Tache tache = gestionnaire.trouverTacheParId(id);
         if (tache == null) {
             vue.afficherErreurTacheIntrouvable(id);
+            LOG.warn("Identifiant inconnu : {}", id);
             return null;
         }
 
@@ -295,13 +307,16 @@ public class SaisieUtilisateur {
         switch (resultat) {
             case SUCCES:
                 vue.afficherTacheTerminee(id, titre);
+                LOG.info("Tâche {} marquée comme terminée", id);
                 return true;
             case DEJA_TERMINEE:
                 vue.afficherTacheDejaTerminee(id, titre);
+                LOG.warn("Tâche {} déjà terminée", id);
                 return true;
             case INTROUVABLE:
             default:
                 vue.afficherErreurTacheIntrouvable(id);
+                LOG.warn("Identifiant inconnu : {}", id);
                 return false;
         }
     }
@@ -344,6 +359,7 @@ public class SaisieUtilisateur {
         boolean succes = gestionnaire.retirerEcheance(id);
         if (succes) {
             vue.afficherEcheanceRetiree(id, tache.getTitre());
+            LOG.info("Échéance de la tâche {} retirée", id);
             return true;
         }
         return false;
@@ -373,6 +389,7 @@ public class SaisieUtilisateur {
         boolean succes = gestionnaire.modifierPriorite(id, nouvellePriorite);
         if (succes) {
             vue.afficherPrioriteModifiee(id, nouvellePriorite);
+            LOG.info("Priorité de la tâche {} modifiée à {}", id, nouvellePriorite);
             return true;
         }
         return false;
@@ -406,6 +423,7 @@ public class SaisieUtilisateur {
         boolean succes = gestionnaire.modifierEcheance(id, nouvelleEcheance);
         if (succes) {
             vue.afficherEcheanceModifiee(id, nouvelleEcheance);
+            LOG.info("Échéance de la tâche {} mise à jour", id);
             return true;
         }
         return false;
@@ -423,14 +441,58 @@ public class SaisieUtilisateur {
         try {
             gestionnaireTaches.sauvegarder(gestionnaireFichier);
             vue.afficherSauvegardeReussie(nbTaches, gestionnaireFichier.getCheminFichier());
+            LOG.info("Sauvegarde réussie : {} tâche(s)", nbTaches);
             return true;
         } catch (java.io.FileNotFoundException e) {
             // Couvre les cas de permissions restreintes ou de chemin inaccessible/inexistant (US-12).
             vue.afficherEchecEcriture(gestionnaireFichier.getCheminFichier(), e.getMessage());
+            journaliserEchecSauvegarde(e);
             return false;
         } catch (java.io.IOException e) {
             // Toute autre erreur d'entrée/sortie survenue pendant l'écriture (US-12).
             vue.afficherErreurEntreeSortie(e.getMessage());
+            journaliserEchecSauvegarde(e);
+            return false;
+        }
+    }
+
+    private void journaliserEchecSauvegarde(java.io.IOException erreur) {
+        // Le message d'une exception d'E/S peut contenir un chemin personnel.
+        java.io.IOException erreurSansDonnees = new java.io.IOException(erreur.getClass().getName());
+        erreurSansDonnees.setStackTrace(erreur.getStackTrace());
+        LOG.error("Échec de la sauvegarde", erreurSansDonnees);
+    }
+
+    /**
+     * Permet à l'utilisateur d'exporter la liste des tâches au format Excel (.xlsx) (US-13 & US-14).
+     *
+     * @param gestionnaire le gestionnaire de tâches.
+     * @return true si l'exportation a réussi, false sinon.
+     */
+    public boolean exporterExcelInteractive(GestionnaireTaches gestionnaire) {
+        return exporterExcelInteractive(gestionnaire, ExporteurExcel.CHEMIN_PAR_DEFAUT);
+    }
+
+    public boolean exporterExcelInteractive(GestionnaireTaches gestionnaire, String cheminParDefaut) {
+        vue.afficherInviteCheminExcel(cheminParDefaut);
+        String saisie = scanner.nextLine().trim();
+
+        if (estAnnulation(saisie)) {
+            vue.afficherOperationAnnulee();
+            return false;
+        }
+
+        String cheminFichier = saisie.isEmpty() ? cheminParDefaut : saisie;
+        java.util.List<Tache> taches = gestionnaire.getTaches();
+
+        try {
+            new ExporteurExcel().exporter(taches, cheminFichier);
+            vue.afficherExportExcelReussi(taches.size(), cheminFichier);
+            LOG.info("Export Excel réussi : {} tâche(s) exportée(s) vers {}", taches.size(), cheminFichier);
+            return true;
+        } catch (java.io.IOException e) {
+            vue.afficherErreurExportExcel(cheminFichier, e.getMessage());
+            LOG.error("Échec de l'exportation Excel", e);
             return false;
         }
     }

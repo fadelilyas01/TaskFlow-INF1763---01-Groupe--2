@@ -88,8 +88,8 @@ Conformément à la section 7.2 du mandat du mini-projet 2, chaque membre est l'
 | Membre | GitHub | Volet A : Refactoring (Code) | Volets B, C ou D (Build, Deps, Artefact) | Issues assignées | Statut |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Ilyas Fadel** | `fadelilyas01` | **Refactoring R1** (Séparation persistance CSV) & **R6** (Code dupliqué) | **Volet B** : Structure standard Maven, `pom.xml`, Wrapper | **#30**, **#40**, **#34** | À faire |
-| **Souleymane Traoré** | `TSouleymane` | **Refactoring R2** : Constantes, énumérations & valeurs magiques | **Volet C** : Journalisation d'entreprise SLF4J & Logback | **#31**, **#35** | À faire |
-| **Djela** | `Djela7` | **Refactoring R3** : Extraction de méthodes & découpage méthodes longues | **Volet C** : Export Excel Apache POI (US-13 & US-14) | **#32**, **#36** | À faire |
+| **Souleymane Traoré** | `TSouleymane` | **Refactoring R2** : Constantes, énumérations & valeurs magiques | **Volet C** : Journalisation d'entreprise SLF4J & Logback | **#31**, **#35** | Terminé |
+| **Djela** | `Djela7` | **Refactoring R3** : Extraction de méthodes & découpage méthodes longues | **Volet C** : Export Excel Apache POI (US-13 & US-14) | **#32**, **#36** | Terminé |
 | **Ygseven** | `ygseven` | **Refactoring R4** : Séparation responsabilités UI (Extract View) | **Volet C** : Unification logging POI (Log4j->SLF4J) & `docs/build.md` | **#33**, **#37** | À faire |
 | **Serigne Fallou** | `serignefalloud079` | **Filet de sécurité** (#29) & **Refactoring R5** (Renommage explicite) | **Volet D** : Packaging Fat-JAR (`maven-shade`), Release v1.1.0 & Vérifications | **#29**, **#39**, **#38** | À faire |
 

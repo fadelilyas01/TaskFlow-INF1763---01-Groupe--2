@@ -1,9 +1,15 @@
 package ca.inf1763.taskflow;
 
+import java.util.Scanner;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * Point d'entrée principal de l'application TaskFlow.
  */
 public class Main {
+
+    private static final Logger LOG = LoggerFactory.getLogger(Main.class);
 
     private static final String OPTION_AJOUTER_TITRE = "1";
     private static final String OPTION_AJOUTER_PRIORITE = "2";
@@ -14,10 +20,20 @@ public class Main {
     private static final String OPTION_MODIFIER_ECHEANCE = "7";
     private static final String OPTION_RETIRER_ECHEANCE = "8";
     private static final String OPTION_SAUVEGARDER = "9";
+    private static final String OPTION_EXPORTER_EXCEL = "10";
     private static final String OPTION_QUITTER = "0";
 
     public static void main(String[] args) {
-        java.util.Scanner scanner = new java.util.Scanner(System.in);
+        LOG.info("Démarrage de TaskFlow");
+        try {
+            executer();
+        } finally {
+            LOG.info("Arrêt de TaskFlow");
+        }
+    }
+
+    private static void executer() {
+        Scanner scanner = new Scanner(System.in);
         GestionnaireFichier gestionnaireFichier = new GestionnaireFichier();
         GestionnaireTaches gestionnaireTaches = new GestionnaireTaches();
 
@@ -27,6 +43,7 @@ public class Main {
         // US-11 & US-09 : Rechargement des données et vérification de conformité
         try {
             int nombreTachesRechargees = gestionnaireTaches.chargerAutomatiquement(gestionnaireFichier);
+            LOG.info("{} tâche(s) rechargée(s)", nombreTachesRechargees);
             if (nombreTachesRechargees > 0) {
                 vue.afficherDonneesRechargees(nombreTachesRechargees);
                 vue.afficherResumeTaches(gestionnaireTaches.getTaches(), nombreTachesRechargees);
@@ -34,9 +51,11 @@ public class Main {
                 vue.afficherDemarrageSansDonnees();
             }
         } catch (FichierCorrompuException e) {
+            LOG.error("Fichier de données corrompu ou mal formé");
             vue.afficherFichierCorrompu(e.getMessage());
             return;
         } catch (Exception e) {
+            LOG.error("Erreur d'accès au fichier de données");
             vue.afficherErreurAccesFichier(e.getMessage());
             return;
         }
@@ -78,12 +97,18 @@ public class Main {
                 case OPTION_SAUVEGARDER:
                     saisieUtilisateur.sauvegarderInteractive(gestionnaireTaches, gestionnaireFichier);
                     break;
+                case OPTION_EXPORTER_EXCEL:
+                case "e":
+                case "E":
+                    saisieUtilisateur.exporterExcelInteractive(gestionnaireTaches);
+                    break;
                 case OPTION_QUITTER:
                     vue.afficherAuRevoir();
                     continuer = false;
                     break;
                 default:
                     vue.afficherOptionInvalide();
+                    LOG.warn("Option de menu invalide refusée : {}", choix);
             }
         }
     }

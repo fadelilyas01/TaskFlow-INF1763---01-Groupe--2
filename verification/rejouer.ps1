@@ -26,37 +26,37 @@ if ($GenererReferences -and -not $Version100Confirmee) {
 try {
     Write-Host "=== Filet de securite TaskFlow - US-29 ==="
 
-    # Compiler les sources Java
-    
-# Choisir la version Java a compiler
-if ($GenererReferences) {
-    if (Test-Path (Join-Path $PSScriptRoot "reference-v1.0.0")) {
+    if ($GenererReferences) {
         $dossierSources = Join-Path $PSScriptRoot "reference-v1.0.0"
+        if (-not (Test-Path $dossierSources)) {
+            $dossierSources = Join-Path $racine "src"
+        }
+        Write-Host "Version de reference : v1.0.0"
+        $sources = @(Get-ChildItem $dossierSources -Filter "*.java" -Recurse |
+            ForEach-Object { $_.FullName })
+        if ($sources.Count -eq 0) {
+            throw "Aucun fichier Java trouve dans les sources de reference."
+        }
+        & javac -encoding UTF-8 -d $dossierClasses $sources
+        if ($LASTEXITCODE -ne 0) {
+            throw "Echec de la compilation Java de reference."
+        }
+        $classpath = $dossierClasses
     }
     else {
-        $dossierSources = Join-Path $racine "src"
-    }
-    Write-Host "Version de reference : v1.0.0"
-}
-else {
-    $dossierSources = Join-Path $racine "src"
-    Write-Host "Version actuelle de TaskFlow"
-}
-
-$sources = @(
-    Get-ChildItem $dossierSources -Filter "*.java" -Recurse |
-        ForEach-Object { $_.FullName }
-)
-
-
-    if ($sources.Count -eq 0) {
-        throw "Aucun fichier Java trouve dans src."
-    }
-
-    & javac -encoding UTF-8 -d $dossierClasses $sources
-
-    if ($LASTEXITCODE -ne 0) {
-        throw "Echec de la compilation Java."
+        Write-Host "Version actuelle de TaskFlow"
+        Push-Location $racine
+        try {
+            & (Join-Path $racine "mvnw.cmd") -q compile dependency:copy-dependencies
+            if ($LASTEXITCODE -ne 0) {
+                throw "Echec de la compilation Maven ou de la copie des dependances."
+            }
+        }
+        finally {
+            Pop-Location
+        }
+        $dossierClasses = Join-Path $racine "target\classes"
+        $classpath = $dossierClasses + ";" + (Join-Path $racine "target\dependency\*")
     }
 
     Write-Host "Compilation reussie."
@@ -94,8 +94,8 @@ $sources = @(
         $processInfo = New-Object System.Diagnostics.ProcessStartInfo
         $processInfo.FileName = "java"
         $processInfo.Arguments = (
-            '-Dfile.encoding=UTF-8 -cp "' +
-            $dossierClasses + '" ' + $classePrincipale
+            '-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -cp "' +
+            $classpath + '" ' + $classePrincipale
         )
 
         $processInfo.WorkingDirectory = $dossierTest

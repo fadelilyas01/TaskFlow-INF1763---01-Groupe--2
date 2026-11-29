@@ -235,4 +235,19 @@ public class VueConsole {
             + "Aucune tâche n'a été enregistrée.");
         System.out.println("Détail : " + detail);
     }
+
+    public void afficherInviteCheminExcel(String cheminParDefaut) {
+        System.out.print("Entrez le chemin du fichier Excel (Entrée pour \"" + cheminParDefaut + "\", ou \"annuler\") : ");
+    }
+
+    public void afficherExportExcelReussi(int nbTaches, String cheminFichier) {
+        System.out.println("Exportation réussie : " + nbTaches + " tâche(s) exportée(s) dans le fichier " + cheminFichier + ".");
+    }
+
+    public void afficherErreurExportExcel(String cheminFichier, String detail) {
+        System.err.println("Échec de l'exportation Excel : impossible d'écrire dans le fichier \"" + cheminFichier + "\".");
+        if (detail != null && !detail.isEmpty()) {
+            System.err.println("Détail : " + detail);
+        }
+    }
 }
