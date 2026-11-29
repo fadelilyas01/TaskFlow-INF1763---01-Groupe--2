@@ -3,9 +3,7 @@ package ca.inf1763.taskflow;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.util.List;
 import java.util.Scanner;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -19,13 +17,32 @@ public class SaisieUtilisateur {
     private static final String MESSAGE_AJOUT_ANNULE = "Opération annulée. Aucune tâche n'a été ajoutée.";
     private static final DateTimeFormatter FORMAT_DATE = TaskCsvSerializer.FORMAT_DATE;
     private final Scanner scanner;
+    private final VueConsole vue;
+
+    /**
+     * Représente le résultat d'une saisie de date d'échéance optionnelle (US-03).
+     */
+    public record ResultatSaisieDate(boolean estAnnule, LocalDate date) {
+        public static ResultatSaisieDate annuler() {
+            return new ResultatSaisieDate(true, null);
+        }
+
+        public static ResultatSaisieDate avecDate(LocalDate date) {
+            return new ResultatSaisieDate(false, date);
+        }
+    }
 
     public SaisieUtilisateur() {
         this(new Scanner(System.in));
     }
 
     public SaisieUtilisateur(Scanner scanner) {
+        this(scanner, new VueConsole());
+    }
+
+    public SaisieUtilisateur(Scanner scanner, VueConsole vue) {
         this.scanner = scanner;
+        this.vue = vue;
     }
 
     /**
@@ -36,37 +53,58 @@ public class SaisieUtilisateur {
     }
 
     /**
-     * Permet à l'utilisateur d'ajouter une nouvelle tâche en ne saisissant qu'un titre (US-01).
-     * Le titre est redemandé tant qu'il est vide ou composé uniquement d'espaces ;
-     * l'utilisateur peut taper "annuler" à tout moment pour abandonner l'ajout sans créer de tâche.
+     * Parse une chaîne de caractères en date LocalDate selon le format strict de l'application.
      *
-     * @param gestionnaire le gestionnaire de tâches auquel ajouter la tâche.
-     * @return la tâche créée, ou null si l'utilisateur a annulé.
+     * @param saisieTexte la chaîne représentant la date.
+     * @return la date parsée.
+     * @throws DateTimeParseException si le format ou les valeurs de date sont invalides.
      */
-    public Tache ajouterTacheTitreInteractive(GestionnaireTaches gestionnaire) {
-        String titre = demanderTitre();
-        if (titre == null) {
-            System.out.println(MESSAGE_AJOUT_ANNULE);
-            return null;
-        }
-
-        Tache tache = gestionnaire.ajouterTache(titre);
-        System.out.println("Succès : Tâche ajoutée avec l'identifiant #" + tache.getId() + ".");
-        LOG.info("Tâche {} ajoutée", tache.getId());
-        return tache;
+    public LocalDate parserDate(String saisieTexte) throws DateTimeParseException {
+        return LocalDate.parse(saisieTexte.trim(), FORMAT_DATE);
     }
 
     /**
-     * Demande la priorité de la tâche en console (US-02).
+     * Demande et valide un titre de tâche en console (US-01).
+     * Redemande tant que le titre est vide ou composé uniquement d'espaces.
+     *
+     * @return le titre saisi, ou null si l'utilisateur a saisi "annuler".
+     */
+    public String demanderTitreValide() {
+        while (true) {
+            vue.afficherInviteTitre();
+            String saisie = scanner.nextLine();
+
+            if (estAnnulation(saisie)) {
+                return null;
+            }
+
+            if (saisie.trim().isEmpty()) {
+                vue.afficherErreurTitreVide();
+                LOG.warn("Titre vide refusé");
+                continue;
+            }
+
+            return saisie.trim();
+        }
+    }
+
+    /**
+     * Raccourci vers {@link #demanderTitreValide()} pour préserver la compatibilité.
+     */
+    public String demanderTitre() {
+        return demanderTitreValide();
+    }
+
+    /**
+     * Demande et valide la priorité de la tâche en console (US-02).
      * Accepte 1/Basse, 2/Normale, 3/Élevée (insensible à la casse).
      * Une entrée vide (Entrée seule) sélectionne la priorité NORMALE par défaut.
-     * L'utilisateur peut taper "annuler" pour interrompre l'opération.
      *
      * @return la priorité choisie, ou null si l'utilisateur a annulé.
      */
-    public Tache.Priorite demanderPriorite() {
+    public Tache.Priorite demanderPrioriteValide() {
         while (true) {
-            System.out.print("Priorité (1: Basse, 2: Normale, 3: Élevée, Entrée pour Normale, ou \"annuler\") : ");
+            vue.afficherInvitePriorite();
             String saisie = scanner.nextLine();
 
             if (estAnnulation(saisie)) {
@@ -80,10 +118,96 @@ public class SaisieUtilisateur {
             try {
                 return Tache.Priorite.fromString(saisie.trim());
             } catch (IllegalArgumentException e) {
-                System.out.println("Erreur : Priorité invalide. Veuillez saisir 1 (Basse), 2 (Normale), 3 (Élevée) ou taper \"annuler\".");
+                vue.afficherErreurPriorite();
                 LOG.warn("Priorité invalide refusée");
             }
         }
+    }
+
+    /**
+     * Raccourci vers {@link #demanderPrioriteValide()} pour préserver la compatibilité.
+     */
+    public Tache.Priorite demanderPriorite() {
+        return demanderPrioriteValide();
+    }
+
+    /**
+     * Demande une date d'échéance optionnelle lors de la création d'une tâche (US-03).
+     * Une entrée vide correspond à l'absence d'échéance.
+     *
+     * @return le résultat de saisie indiquant l'annulation ou la date choisie.
+     */
+    public ResultatSaisieDate demanderDateOptionnelle() {
+        while (true) {
+            vue.afficherInviteEcheance();
+            String saisie = scanner.nextLine();
+
+            if (estAnnulation(saisie)) {
+                return ResultatSaisieDate.annuler();
+            }
+
+            if (saisie.trim().isEmpty()) {
+                return ResultatSaisieDate.avecDate(null);
+            }
+
+            try {
+                return ResultatSaisieDate.avecDate(parserDate(saisie));
+            } catch (DateTimeParseException e) {
+                vue.afficherErreurDate();
+                LOG.warn("Date d'échéance invalide refusée");
+            }
+        }
+    }
+
+    /**
+     * Demande une date d'échéance valide et obligatoire (US-06).
+     * Refuse les entrées vides et redemande jusqu'à obtention d'une date valide ou annulation.
+     *
+     * @return la nouvelle date saisie, ou null en cas d'annulation.
+     */
+    public LocalDate demanderDateValide() {
+        while (true) {
+            vue.afficherInviteNouvelleEcheance();
+            String saisieDate = scanner.nextLine();
+
+            if (estAnnulation(saisieDate)) {
+                return null;
+            }
+
+            if (saisieDate.trim().isEmpty()) {
+                vue.afficherErreurDateVide();
+                LOG.warn("Date d'échéance vide refusée");
+                continue;
+            }
+
+            try {
+                return parserDate(saisieDate);
+            } catch (DateTimeParseException e) {
+                vue.afficherErreurDate();
+                LOG.warn("Date d'échéance invalide refusée");
+            }
+        }
+    }
+
+    /**
+     * Permet à l'utilisateur d'ajouter une nouvelle tâche en ne saisissant qu'un titre (US-01).
+     * Le titre est redemandé tant qu'il est vide ou composé uniquement d'espaces ;
+     * l'utilisateur peut taper "annuler" à tout moment pour abandonner l'ajout sans créer de tâche.
+     *
+     * @param gestionnaire le gestionnaire de tâches auquel ajouter la tâche.
+     * @return la tâche créée, ou null si l'utilisateur a annulé.
+     */
+    public Tache ajouterTacheTitreInteractive(GestionnaireTaches gestionnaire) {
+        String titre = demanderTitreValide();
+        if (titre == null) {
+            vue.afficherAjoutAnnule();
+            return null;
+        }
+
+        Tache tache = gestionnaire.ajouterTache(titre);
+        vue.afficherTacheAjoutee(tache.getId());
+        LOG.info("Tâche {} ajoutée", tache.getId());
+        return tache;
     }
 
     /**
@@ -95,20 +219,20 @@ public class SaisieUtilisateur {
      * @return la tâche créée, ou null si annulé.
      */
     public Tache ajouterTachePrioriteInteractive(GestionnaireTaches gestionnaire) {
-        String titre = demanderTitre();
+        String titre = demanderTitreValide();
         if (titre == null) {
-            System.out.println(MESSAGE_AJOUT_ANNULE);
+            vue.afficherAjoutAnnule();
             return null;
         }
 
-        Tache.Priorite priorite = demanderPriorite();
+        Tache.Priorite priorite = demanderPrioriteValide();
         if (priorite == null) {
-            System.out.println(MESSAGE_AJOUT_ANNULE);
+            vue.afficherAjoutAnnule();
             return null;
         }
 
         Tache tache = gestionnaire.ajouterTache(titre, priorite);
-        System.out.println("Succès : Tâche ajoutée avec l'identifiant #" + tache.getId() + " (priorité : " + tache.getPriorite() + ").");
+        vue.afficherTacheAjoutee(tache.getId(), tache.getPriorite());
         LOG.info("Tâche {} ajoutée avec la priorité {}", tache.getId(), tache.getPriorite());
         return tache;
     }
@@ -123,65 +247,22 @@ public class SaisieUtilisateur {
      * @return la tâche créée, ou null si l'utilisateur a annulé.
      */
     public Tache ajouterTacheEcheanceInteractive(GestionnaireTaches gestionnaire) {
-        String titre = demanderTitre();
+        String titre = demanderTitreValide();
         if (titre == null) {
-            System.out.println(MESSAGE_AJOUT_ANNULE);
+            vue.afficherAjoutAnnule();
             return null;
         }
 
-        LocalDate echeance;
-        while (true) {
-            System.out.print("Échéance de la tâche (AAAA-MM-JJ, Entrée pour aucune, ou \"annuler\") : ");
-            String saisie = scanner.nextLine();
-
-            if (estAnnulation(saisie)) {
-                System.out.println(MESSAGE_AJOUT_ANNULE);
-                return null;
-            }
-
-            if (saisie.trim().isEmpty()) {
-                echeance = null;
-                break;
-            }
-
-            try {
-                echeance = LocalDate.parse(saisie.trim(), FORMAT_DATE);
-                break;
-            } catch (DateTimeParseException e) {
-                System.out.println("Erreur : Date invalide. Utilisez le format AAAA-MM-JJ (ex. 2026-11-15).");
-                LOG.warn("Date d'échéance invalide refusée");
-            }
+        ResultatSaisieDate resultatDate = demanderDateOptionnelle();
+        if (resultatDate.estAnnule()) {
+            vue.afficherAjoutAnnule();
+            return null;
         }
 
-        Tache tache = gestionnaire.ajouterTache(titre, echeance);
-        System.out.println("Succès : Tâche ajoutée avec l'identifiant #" + tache.getId() + ".");
+        Tache tache = gestionnaire.ajouterTache(titre, resultatDate.date());
+        vue.afficherTacheAjoutee(tache.getId());
         LOG.info("Tâche {} ajoutée", tache.getId());
         return tache;
-    }
-
-    /**
-     * Demande un titre de tâche en console. Redemande tant que le titre est vide ou composé
-     * uniquement d'espaces ; l'utilisateur peut taper "annuler" pour abandonner.
-     *
-     * @return le titre saisi (débarrassé des espaces superflus), ou null si annulé.
-     */
-    private String demanderTitre() {
-        while (true) {
-            System.out.print("Titre de la tâche (ou \"annuler\" pour abandonner) : ");
-            String saisie = scanner.nextLine();
-
-            if (estAnnulation(saisie)) {
-                return null;
-            }
-
-            if (saisie.trim().isEmpty()) {
-                System.out.println("Erreur : Le titre ne peut pas être vide. Veuillez réessayer ou taper \"annuler\".");
-                LOG.warn("Titre vide refusé");
-                continue;
-            }
-
-            return saisie.trim();
-        }
     }
 
     /**
@@ -193,11 +274,11 @@ public class SaisieUtilisateur {
      * @return la tâche trouvée, ou null en cas d'annulation, de format invalide ou d'identifiant introuvable.
      */
     public Tache demanderEtValiderTacheExistante(GestionnaireTaches gestionnaire, String messagePrompt) {
-        System.out.print(messagePrompt);
+        vue.afficherInvite(messagePrompt);
         String saisie = scanner.nextLine();
 
         if (estAnnulation(saisie)) {
-            System.out.println("Opération annulée.");
+            vue.afficherOperationAnnulee();
             return null;
         }
 
@@ -205,19 +286,39 @@ public class SaisieUtilisateur {
         try {
             id = Integer.parseInt(saisie.trim());
         } catch (NumberFormatException e) {
-            System.out.println("Erreur : L'identifiant doit être un entier numérique valide.");
-            LOG.warn("Identifiant non numérique refusé");
+            vue.afficherErreurIdentifiantNonNumerique();
             return null;
         }
 
         Tache tache = gestionnaire.trouverTacheParId(id);
         if (tache == null) {
-            System.out.println("Erreur : Aucune tâche trouvée avec l'identifiant #" + id + ".");
+            vue.afficherErreurTacheIntrouvable(id);
             LOG.warn("Identifiant inconnu : {}", id);
             return null;
         }
 
         return tache;
+    }
+
+    /**
+     * Traite l'affichage et le statut de retour suite au marquage d'une tâche comme terminée.
+     */
+    private boolean traiterResultatMarquage(GestionnaireTaches.ResultatMarquageTerminee resultat, int id, String titre) {
+        switch (resultat) {
+            case SUCCES:
+                vue.afficherTacheTerminee(id, titre);
+                LOG.info("Tâche {} marquée comme terminée", id);
+                return true;
+            case DEJA_TERMINEE:
+                vue.afficherTacheDejaTerminee(id, titre);
+                LOG.warn("Tâche {} déjà terminée", id);
+                return true;
+            case INTROUVABLE:
+            default:
+                vue.afficherErreurTacheIntrouvable(id);
+                LOG.warn("Identifiant inconnu : {}", id);
+                return false;
+        }
     }
 
     /**
@@ -233,23 +334,7 @@ public class SaisieUtilisateur {
             return false;
         }
 
-        int id = tache.getId();
-        GestionnaireTaches.ResultatMarquageTerminee resultat = gestionnaire.marquerTerminee(id);
-        switch (resultat) {
-            case SUCCES:
-                System.out.println("Succès : La tâche #" + id + " (\"" + tache.getTitre() + "\") a été marquée comme terminée.");
-                LOG.info("Tâche {} marquée comme terminée", id);
-                return true;
-            case DEJA_TERMINEE:
-                System.out.println("Information : La tâche #" + id + " (\"" + tache.getTitre() + "\") est déjà marquée comme terminée.");
-                LOG.warn("Tâche {} déjà terminée", id);
-                return true;
-            case INTROUVABLE:
-            default:
-                System.out.println("Erreur : Aucune tâche trouvée avec l'identifiant #" + id + ".");
-                LOG.warn("Identifiant inconnu : {}", id);
-                return false;
-        }
+        return traiterResultatMarquage(gestionnaire.marquerTerminee(tache.getId()), tache.getId(), tache.getTitre());
     }
 
     /**
@@ -267,13 +352,13 @@ public class SaisieUtilisateur {
 
         int id = tache.getId();
         if (tache.getEcheance() == null) {
-            System.out.println("Information : La tâche #" + id + " n'avait déjà aucune échéance.");
+            vue.afficherAucuneEcheance(id);
             return true;
         }
 
         boolean succes = gestionnaire.retirerEcheance(id);
         if (succes) {
-            System.out.println("Succès : L'échéance de la tâche #" + id + " (\"" + tache.getTitre() + "\") a été retirée avec succès.");
+            vue.afficherEcheanceRetiree(id, tache.getTitre());
             LOG.info("Échéance de la tâche {} retirée", id);
             return true;
         }
@@ -294,16 +379,16 @@ public class SaisieUtilisateur {
         }
 
         int id = tache.getId();
-        System.out.println("Tâche sélectionnée : #" + id + " (\"" + tache.getTitre() + "\") - Priorité actuelle : " + tache.getPriorite());
-        Tache.Priorite nouvellePriorite = demanderPriorite();
+        vue.afficherSelectionPriorite(id, tache.getTitre(), tache.getPriorite());
+        Tache.Priorite nouvellePriorite = demanderPrioriteValide();
         if (nouvellePriorite == null) {
-            System.out.println("Opération annulée. La priorité demeure inchangée (" + tache.getPriorite() + ").");
+            vue.afficherPrioriteInchangee(tache.getPriorite());
             return false;
         }
 
         boolean succes = gestionnaire.modifierPriorite(id, nouvellePriorite);
         if (succes) {
-            System.out.println("Succès : La priorité de la tâche #" + id + " a été modifiée à " + nouvellePriorite + ".");
+            vue.afficherPrioriteModifiee(id, nouvellePriorite);
             LOG.info("Priorité de la tâche {} modifiée à {}", id, nouvellePriorite);
             return true;
         }
@@ -327,36 +412,17 @@ public class SaisieUtilisateur {
 
         int id = tache.getId();
         String echeanceActuelle = (tache.getEcheance() != null) ? tache.getEcheance().toString() : "aucune";
-        System.out.println("Tâche sélectionnée : #" + id + " (\"" + tache.getTitre() + "\") - Échéance actuelle : " + echeanceActuelle);
+        vue.afficherSelectionEcheance(id, tache.getTitre(), echeanceActuelle);
 
-        LocalDate nouvelleEcheance;
-        while (true) {
-            System.out.print("Nouvelle échéance (AAAA-MM-JJ ou \"annuler\") : ");
-            String saisieDate = scanner.nextLine();
-
-            if (estAnnulation(saisieDate)) {
-                System.out.println("Opération annulée. L'échéance demeure inchangée (" + echeanceActuelle + ").");
-                return false;
-            }
-
-            if (saisieDate.trim().isEmpty()) {
-                System.out.println("Erreur : Veuillez saisir une date au format AAAA-MM-JJ (ex. 2026-11-15) ou taper \"annuler\".");
-                LOG.warn("Date d'échéance vide refusée");
-                continue;
-            }
-
-            try {
-                nouvelleEcheance = LocalDate.parse(saisieDate.trim(), FORMAT_DATE);
-                break;
-            } catch (DateTimeParseException e) {
-                System.out.println("Erreur : Date invalide. Utilisez le format AAAA-MM-JJ (ex. 2026-11-15).");
-                LOG.warn("Date d'échéance invalide refusée");
-            }
+        LocalDate nouvelleEcheance = demanderDateValide();
+        if (nouvelleEcheance == null) {
+            vue.afficherEcheanceInchangee(echeanceActuelle);
+            return false;
         }
 
         boolean succes = gestionnaire.modifierEcheance(id, nouvelleEcheance);
         if (succes) {
-            System.out.println("Succès : L'échéance de la tâche #" + id + " a été mise à jour au " + nouvelleEcheance + ".");
+            vue.afficherEcheanceModifiee(id, nouvelleEcheance);
             LOG.info("Échéance de la tâche {} mise à jour", id);
             return true;
         }
@@ -374,23 +440,17 @@ public class SaisieUtilisateur {
         int nbTaches = gestionnaireTaches.getTaches().size();
         try {
             gestionnaireTaches.sauvegarder(gestionnaireFichier);
-            System.out.println("Sauvegarde réussie : " + nbTaches + " tâche(s) enregistrée(s) avec succès dans "
-                    + gestionnaireFichier.getCheminFichier() + ".");
+            vue.afficherSauvegardeReussie(nbTaches, gestionnaireFichier.getCheminFichier());
             LOG.info("Sauvegarde réussie : {} tâche(s)", nbTaches);
             return true;
         } catch (java.io.FileNotFoundException e) {
             // Couvre les cas de permissions restreintes ou de chemin inaccessible/inexistant (US-12).
-            System.out.println("Échec de la sauvegarde : impossible d'écrire dans \""
-                    + gestionnaireFichier.getCheminFichier()
-                    + "\" (permissions restreintes ou chemin invalide). Aucune tâche n'a été enregistrée.");
-            System.out.println("Détail : " + e.getMessage());
+            vue.afficherEchecEcriture(gestionnaireFichier.getCheminFichier(), e.getMessage());
             journaliserEchecSauvegarde(e);
             return false;
         } catch (java.io.IOException e) {
             // Toute autre erreur d'entrée/sortie survenue pendant l'écriture (US-12).
-            System.out.println("Échec de la sauvegarde : une erreur d'entrée/sortie est survenue. "
-                    + "Aucune tâche n'a été enregistrée.");
-            System.out.println("Détail : " + e.getMessage());
+            vue.afficherErreurEntreeSortie(e.getMessage());
             journaliserEchecSauvegarde(e);
             return false;
         }
@@ -404,30 +464,36 @@ public class SaisieUtilisateur {
     }
 
     /**
-     * Affiche l'ensemble des tâches sous forme d'un tableau structuré et lisible en console.
+     * Permet à l'utilisateur d'exporter la liste des tâches au format Excel (.xlsx) (US-13 & US-14).
      *
-     * @param gestionnaire le gestionnaire contenant les tâches à afficher.
+     * @param gestionnaire le gestionnaire de tâches.
+     * @return true si l'exportation a réussi, false sinon.
      */
-    public void afficherTaches(GestionnaireTaches gestionnaire) {
-        List<Tache> taches = gestionnaire.getTaches();
-        if (taches.isEmpty()) {
-            System.out.println("\nAucune tâche enregistrée pour le moment.");
-            return;
+    public boolean exporterExcelInteractive(GestionnaireTaches gestionnaire) {
+        return exporterExcelInteractive(gestionnaire, ExporteurExcel.CHEMIN_PAR_DEFAUT);
+    }
+
+    public boolean exporterExcelInteractive(GestionnaireTaches gestionnaire, String cheminParDefaut) {
+        vue.afficherInviteCheminExcel(cheminParDefaut);
+        String saisie = scanner.nextLine().trim();
+
+        if (estAnnulation(saisie)) {
+            vue.afficherOperationAnnulee();
+            return false;
         }
 
-        System.out.println("\n=========================================================================================");
-        System.out.printf("%-6s | %-12s | %-10s | %-12s | %s%n", "ID", "STATUT", "PRIORITÉ", "ÉCHÉANCE", "TITRE");
-        System.out.println("-----------------------------------------------------------------------------------------");
-        for (Tache t : taches) {
-            String echeanceStr = (t.getEcheance() != null) ? t.getEcheance().toString() : "-";
-            System.out.printf("#%-5d | %-12s | %-10s | %-12s | %s%n",
-                    t.getId(),
-                    t.getStatut(),
-                    t.getPriorite(),
-                    echeanceStr,
-                    t.getTitre());
+        String cheminFichier = saisie.isEmpty() ? cheminParDefaut : saisie;
+        java.util.List<Tache> taches = gestionnaire.getTaches();
+
+        try {
+            new ExporteurExcel().exporter(taches, cheminFichier);
+            vue.afficherExportExcelReussi(taches.size(), cheminFichier);
+            LOG.info("Export Excel réussi : {} tâche(s) exportée(s) vers {}", taches.size(), cheminFichier);
+            return true;
+        } catch (java.io.IOException e) {
+            vue.afficherErreurExportExcel(cheminFichier, e.getMessage());
+            LOG.error("Échec de l'exportation Excel", e);
+            return false;
         }
-        System.out.println("=========================================================================================");
-        System.out.println("Total : " + taches.size() + " tâche(s) répertoriée(s).\n");
     }
 }
