@@ -19,22 +19,69 @@
 
 ### 2.1 Sortie de `./mvnw dependency:tree`
 ```
-[INFO] ca.inf1763.equipe02:taskflow:jar:1.1.0-SNAPSHOT
-...
+ca.inf1763.equipe02:taskflow:jar:1.1.0-SNAPSHOT
++- ch.qos.logback:logback-classic:jar:1.6.8:compile
+|  +- ch.qos.logback:logback-core:jar:1.6.8:compile
+|  \- org.slf4j:slf4j-api:jar:2.0.19:compile
++- org.apache.poi:poi-ooxml:jar:5.4.0:compile
+|  +- org.apache.poi:poi:jar:5.4.0:compile
+|  |  +- commons-codec:commons-codec:jar:1.17.1:compile
+|  |  +- org.apache.commons:commons-math3:jar:3.6.1:compile
+|  |  \- com.zaxxer:SparseBitSet:jar:1.3:compile
+|  +- org.apache.poi:poi-ooxml-lite:jar:5.4.0:compile
+|  +- org.apache.xmlbeans:xmlbeans:jar:5.3.0:compile
+|  +- org.apache.commons:commons-compress:jar:1.27.1:compile
+|  |  \- org.apache.commons:commons-lang3:jar:3.16.0:compile
+|  +- commons-io:commons-io:jar:2.18.0:compile
+|  +- com.github.virtuald:curvesapi:jar:1.08:compile
+|  +- org.apache.logging.log4j:log4j-api:jar:2.24.3:compile
+|  \- org.apache.commons:commons-collections4:jar:4.4:compile
+\- org.apache.logging.log4j:log4j-to-slf4j:jar:2.24.3:compile
 ```
 
+#### Impact sur la taille
+
+| Élément | Taille |
+|---|---|
+| JAR de TaskFlow seul | 37 Ko |
+| Total des JAR dans `target/` | 20 Mo |
+
+- **Méthode de mesure :** utilisation de `ls -lh` pour mesurer chaque JAR séparément et de `du -ch` pour calculer la taille totale des JAR.
+- **Plus gros fichiers :** `poi-ooxml-lite` (5,7 Mo), `poi` (2,9 Mo), puis `commons-math3` et `xmlbeans` (2,1 Mo chacun). Ces bibliothèques arrivent toutes indirectement par `poi-ooxml`.
+- **Poids de la journalisation :** `logback-core`, `logback-classic`, `slf4j-api` et le pont `log4j-to-slf4j` représentent environ 1 Mo au total.
+- **Conséquence pour la livraison :** le JAR actuel de TaskFlow ne contient pas les bibliothèques externes. Le ticket #38 devra prévoir leur inclusion dans la livraison. La taille du JAR unique contenant toutes les dépendances n'a pas encore été mesurée.
+
 ### 2.2 Analyse des Dépendances Directes et Transitives
-- **Dépendances directes :**
-  - `ch.qos.logback:logback-classic` : implémentation du framework de journalisation.
-  - `org.apache.poi:poi-ooxml` : manipulation des classeurs Excel `.xlsx`.
-- **Dépendances transitives observées :**
-  - `org.slf4j:slf4j-api` : interface d'abstraction de journalisation importée automatiquement par Logback (et Apache POI).
-  - Bibliothèques de manipulation XML (ex: `poi-ooxml-lite`, `commons-compress`).
+- **Dépendances directes** (déclarées dans le `pom.xml`) :
+  - `logback-classic` : son rôle dans TaskFlow est d'écrire le journal dans `logs/taskflow.log`.
+  - `poi-ooxml` : son rôle dans TaskFlow est de créer le fichier Excel `.xlsx`.
+  - `log4j-to-slf4j` : son rôle dans TaskFlow est de rediriger les messages de Log4j vers SLF4J.
+- **Dépendances transitives** (14, que Maven télécharge parce qu'une autre dépendance en a besoin) :
+  - Amenées par `logback-classic` : `logback-core` et `slf4j-api`.
+  - Amenées par `poi-ooxml` : `poi`, `poi-ooxml-lite`, `xmlbeans`, `commons-compress`, `commons-io`, `curvesapi`, `log4j-api`, `commons-collections4`, `commons-codec`, `commons-math3`, `SparseBitSet` et `commons-lang3`.
+- **Pourquoi `slf4j-api` est présent :** il n'est pas déclaré dans le `pom.xml`, mais il arrive par `logback-classic`. Notre code l'utilise : `Main` et `SaisieUtilisateur` importent `org.slf4j`.
+- **Exemple à deux niveaux :** `commons-lang3` arrive par `commons-compress`, qui arrive par `poi-ooxml`.
+- **Portée `compile` :** c'est la portée par défaut quand rien n'est indiqué. La bibliothèque est disponible à la compilation, aux tests et à l'exécution. Ses dépendances sont aussi transmises au projet, et elles devront se retrouver dans le JAR unique du #38.
 
-### 2.3 Justification des Versions Choisies (Gestion Sémantique - SemVer)
-*(Toutes les versions utilisées sont les dernières versions stables publiées, sans mention SNAPSHOT, ni alpha/beta).*
+### 2.3 Justification des Versions Choisies (Gestion Sémantique – SemVer)
 
----
+**Gestion sémantique de version (SemVer) :** un numéro suit la forme MAJEUR.MINEUR.CORRECTIF.
+
+- **MAJEUR** change quand une modification incompatible risque de casser le code existant.
+- **MINEUR** change quand une nouvelle fonctionnalité est ajoutée sans casser la compatibilité.
+- **CORRECTIF** change quand un bogue est corrigé sans modifier les fonctionnalités existantes.
+
+| Bibliothèque | Version | Stable ? | Pourquoi cette version |
+|---|---|---|---|
+| `logback-classic` | 1.6.8 | Oui | Publiée le 19 novembre 2026. C'est la version la plus récente de la liste consultée. Il faut vérifier si elle était déjà disponible au début du mini-projet. |
+| `poi-ooxml` | 5.4.0 | Oui | Version stable, mais dépassée par les versions 5.5.1 et 6.0.0. Elle ne correspond donc pas à la dernière version stable disponible. |
+| `log4j-to-slf4j` | 2.24.3 | Oui | Version alignée sur `log4j-api` 2.24.3 afin de conserver la compatibilité entre les deux composants. Cependant, cette version n'est plus la dernière de la famille Log4j. |
+
+**Exemple :** dans la version `2.24.3`, le MAJEUR est `2`, le MINEUR est `24` et le CORRECTIF est `3`.
+
+**Limite connue :** les versions `poi-ooxml` 5.4.0 et `log4j-to-slf4j` 2.24.3 ne correspondent pas aux dernières versions stables disponibles. Cet écart ne respecte pas entièrement la consigne demandant d'utiliser les dernières versions stables au début du mini-projet. La mise à jour de POI et l'alignement du pont Log4j avec une version plus récente de `log4j-api` restent à confirmer avec Djela. Aucune décision définitive de l'équipe n'est considérée comme prise à ce stade.
+
+Par ailleurs, SemVer reste une convention : elle facilite l'évaluation du risque d'une mise à jour, mais ne garantit pas automatiquement la compatibilité.
 
 ### 2.4 Journalisation et vérification
 TaskFlow utilise SLF4J et Logback pour écrire les événements dans `logs/taskflow.log`
@@ -66,11 +113,34 @@ scripts utilisent le Maven Wrapper et isolent leurs données dans des dossiers t
 
 ## 4. Problématique Log4j et Solution Retenue (Section 5.3)
 
+
 ### 4.1 Problème rencontré
-Apache POI s'appuie nativement sur l'API de journalisation Apache Log4j. Lors des opérations d'export, un message d'avertissement de Log4j apparaît dans la console utilisateur, signalant l'absence de configuration Log4j et brisant l'isolation de la console.
 
-### 4.2 Solution d'entreprise appliquée
-Pour unifier l'ensemble des logs de l'application sous une seule implémentation (Logback via SLF4J), nous intégrons le pont :
-- `org.apache.logging.log4j:log4j-to-slf4j`
+Apache POI utilise indirectement `log4j-api`, qui est amenée dans le projet par la dépendance `poi-ooxml`. C'est `log4j-api` qui fournit l'API de journalisation, mais aucun fournisseur de journalisation compatible n'était détecté lors de l'exécution.
 
-Ce pont intercepte tous les messages émis par Apache POI et les redirige de manière transparente vers SLF4J et notre fichier `logs/taskflow.log`, éliminant ainsi tout avertissement parasite dans la console utilisateur.
+**Reproduction :** commenter la dépendance `log4j-to-slf4j` dans le fichier `pom.xml`, reconstruire le projet, puis lancer l'exportation des tâches avec l'option 10 du menu.
+
+**Message observé :**
+
+```text
+2026-11-30T04:36:43.017475Z main ERROR Log4j API could not find a logging provider.
+```
+
+**Cause et effet :** `log4j-api` ne trouvait aucun fournisseur de journalisation pour transmettre ses messages. Un message d'erreur apparaissait donc dans la console. Malgré ce message d'erreur, l'exportation fonctionnait correctement et les 9 tâches étaient enregistrées dans `data/taches.xlsx`.
+
+
+### 4.2 Solution retenue
+
+**Dépendance :** `org.apache.logging.log4j:log4j-to-slf4j`, version `2.24.3`.
+
+**Trajet prévu des messages :**
+
+```text
+Apache POI → log4j-api → log4j-to-slf4j → SLF4J → Logback → logs/taskflow.log
+```
+
+Le pont `log4j-to-slf4j` permet de rediriger les messages de Log4j vers SLF4J, qui les transmet ensuite à Logback pour leur écriture dans le fichier journal.
+
+**Vérification :** après avoir réactivé la dépendance dans le `pom.xml` et reconstruit le projet, l'exportation avec l'option 10 a de nouveau réussi. Les 9 tâches ont été exportées dans `data/taches.xlsx`, sans apparition du message d'erreur Log4j dans la console.
+
+**Nuance :** le trajet présenté correspond au fonctionnement prévu de la chaîne de journalisation. Aucun message provenant explicitement d'Apache POI n'a été identifié dans les lignes du fichier `logs/taskflow.log` consultées. L'absence du message d'erreur confirme que le problème initial n'est plus observé, mais ne prouve pas à elle seule que des messages de POI ont effectivement parcouru toute la chaîne.
