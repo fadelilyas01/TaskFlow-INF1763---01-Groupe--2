@@ -1,5 +1,5 @@
-# INF1763 — Système d'exploitation et environnement de développement
-## Mini-Projet 1 : TaskFlow (Gestionnaire de tâches en console)
+# INF1763 — Techniques et outils professionnels de développement logiciel
+## Mini-Projet 2 : TaskFlow v1.1.0 (Gestionnaire de tâches en console)
 
 **Université du Québec en Outaouais (UQO)**  
 **Département d'informatique et d'ingénierie**  
@@ -139,11 +139,11 @@ Total     : 9
  7. Modifier/attribuer l'échéance d'une tâche
  8. Retirer l'échéance d'une tâche
  9. Sauvegarder les tâches dans le fichier local
-10. Exporter les tâches en Excel (.xlsx) [ou 'e']
  0. Quitter
 -------------------------------------------------
-Choisissez une option (0-10) :
+Choisissez une option (0-9) :
 ```
+> **Note sur l'export Excel :** pour préserver une sortie console strictement identique aux références `v1.0.0` (non-régression du Volet A), la commande d'export Excel s'active en saisissant `10` ou `e` (ou `E`) à l'invite du menu.
 
 #### Exemple d'affichage tabulaire (Option 4)
 ```text
@@ -165,18 +165,34 @@ Total : 9 tâche(s) répertoriée(s).
 
 ---
 
-### Format de persistance des données (`data/taches.csv`)
+### Emplacement et format des fichiers (données, journal et exports)
 
-Les données sont sauvegardées sous la forme d'un fichier texte au format CSV conforme à la RFC 4180 :
-```csv
-id,titre,priorite,echeance,statut
-```
+Tous les chemins utilisés par TaskFlow sont **relatifs au répertoire courant depuis lequel la commande `java -jar` est lancée** :
 
-* **id** : Entier positif identifiant chaque tâche de manière unique.
-* **titre** : Description textuelle de la tâche (échappée entre guillemets si elle contient une virgule ou des guillemets).
-* **priorite** : Niveau de priorité parmi `BASSE`, `NORMALE` ou `ELEVEE`.
-* **echeance** : Date au format `AAAA-MM-JJ` (ex. `2026-10-25`), ou chaîne vide si aucune date n'est définie.
-* **statut** : État d'avancement parmi `A_FAIRE`, `EN_COURS` ou `TERMINEE`.
+1. **Fichier de données (`data/taches.csv`) :**
+   * Format CSV conforme à la RFC 4180, encodé en UTF-8 : `id,titre,priorite,echeance,statut`.
+   * *id* : entier positif unique ; *titre* : texte échappé si nécessaire ; *priorite* : `BASSE`, `NORMALE` ou `ELEVEE` ; *echeance* : `AAAA-MM-JJ` ou vide ; *statut* : `A_FAIRE`, `EN_COURS` ou `TERMINEE`.
+   * Les fichiers générés par la version `1.0.0` sont rechargés sans perte par la version `1.1.0`. Si le répertoire `data/` n'existe pas encore lors de la sauvegarde, il est créé automatiquement.
+2. **Journal applicatif (`logs/taskflow.log`) :**
+   * Configuré via `src/main/resources/logback.xml` (SLF4J + Logback), encodé en UTF-8.
+   * Format d'une entrée : `AAAA-MM-JJ HH:mm:ss NIVEAU classe - message` (niveaux `INFO`, `WARN`, `ERROR`).
+   * Le journal n'affiche rien dans la console utilisateur et ne consigne ni titres de tâches, ni mots de passe, ni chemins personnels.
+3. **Exportation Excel (`data/taches.xlsx` par défaut) :**
+   * Accessible depuis le menu en saisissant `10` ou `e`. L'utilisateur peut indiquer un chemin personnalisé ou appuyer sur Entrée pour utiliser `data/taches.xlsx`.
+   * Contient une ligne d'en-tête en gras (`id`, `titre`, `priorite`, `echeance`, `statut`) suivie d'une ligne par tâche (cellule vide si la tâche n'a pas d'échéance).
+   * **Liste vide :** si aucune tâche n'est présente, un classeur valide contenant uniquement la ligne d'en-tête est généré et l'application confirme `0` tâche exportée.
+   * **Erreur d'export :** si le dossier cible n'existe pas ou si le fichier est verrouillé (ex. ouvert dans Excel sous Windows), un message d'erreur clair est affiché, l'incident est journalisé en `ERROR` et aucun succès n'est annoncé.
+
+---
+
+### Release v1.1.0, limites et anomalies connues
+
+* **Release GitHub :** [TaskFlow v1.1.0](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/releases/tag/v1.1.0) (inclut le Fat-JAR autonome `taskflow-1.1.0.jar` exécutable sur tout poste disposant uniquement de Java 17+).
+* **Limites connues :**
+  * Les chemins (`data/taches.csv`, `logs/taskflow.log`, `data/taches.xlsx`) dépendent du répertoire de travail courant : lancer `java -jar` depuis un autre dossier lit et écrit les fichiers relativement à ce dossier.
+  * L'option d'export Excel (`10` ou `e`) n'est pas affichée dans le texte du menu afin de garantir une compatibilité exacte (diff vide) avec les sorties de référence de la version `v1.0.0`.
+  * L'application fonctionne en mode mono-utilisateur en console (pas d'accès concurrent simultané sur le même fichier CSV).
+* **Anomalies connues :** aucune anomalie bloquante connue sur la version `1.1.0`.
 
 ---
 
