@@ -21,9 +21,13 @@
 ---
 
 ### Présentation du projet
-TaskFlow est une application en ligne de commande développée en Java (JDK 8+, sans dépendance externe) dans le cadre du cours INF1763. L'application permet la gestion de tâches de soutien technique et assure la persistance des données dans un fichier local au format CSV (`data/taches.csv`).
+TaskFlow est une application en ligne de commande développée en Java (**JDK 17+**, construite avec **Maven Wrapper**) dans le cadre du cours INF1763. L'application permet la gestion de tâches de soutien technique, assure la persistance locale au format CSV (`data/taches.csv`), l'exportation au format Excel (`.xlsx` via Apache POI) et la journalisation applicative dans `logs/taskflow.log` (SLF4J + Logback).
 
-Le système implémente l'ensemble des 12 récits utilisateurs (User Stories) définis pour les Itérations 1 et 2 du projet.
+La version **v1.1.0** (Mini-Projet 2) prolonge les 12 User Stories de la `v1.0.0` avec :
+* Refactoring complet du code (R1 à R6 : séparation CSV, constantes, extraction de méthodes, vue console `VueConsole`, renommage explicite, déduplication).
+* Construction standardisée Maven + Maven Wrapper (`mvnw` / `mvnw.cmd`) et packaging Fat-JAR autonome (`maven-shade-plugin`).
+* **US-13 / US-14** : Exportation des tâches en classeur Excel `.xlsx` (`ExporteurExcel` via Apache POI) avec gestion des cas limites (liste vide, dossier inexistant).
+* Journalisation standardisée SLF4J/Logback dans `logs/taskflow.log` avec redirection des appels Log4j d'Apache POI (`log4j-to-slf4j`), sans exposition de données personnelles ni pollution de la console.
 
 ---
 
@@ -50,21 +54,32 @@ Le système implémente l'ensemble des 12 récits utilisateurs (User Stories) d�
 
 ```text
 Mini_Projet_1-INF1763---01-Groupe--2/
-├── bin/                          # Fichiers compilés (.class) [ignoré par Git]
+├── .mvn/                         # Configuration du Maven Wrapper
 ├── data/
 │   ├── taches.csv                # Fichier CSV contenant les tâches persistées (RFC 4180)
 │   └── fichier_invalide.csv      # Jeu de test pour la détection d'erreurs (US-11)
 ├── docs/
+│   ├── build.md                  # Architecture Maven, dépendances, Fat-JAR et pont Log4j
 │   ├── organisation.md           # Rôles de l'équipe et méthodologie Git
-│   └── verification.md           # Protocoles de tests et critères d'acceptation
+│   ├── refactoring.md            # Documentation des refactorings R1 à R6
+│   └── verification.md           # Protocoles de tests et vérifications v1.0.0 / v1.1.0
 ├── src/
-│   ├── FichierCorrompuException.java # Exception levée lors d'une corruption de fichier
-│   ├── GestionnaireFichier.java  # Lecture et écriture du fichier CSV (RFC 4180)
-│   ├── GestionnaireTaches.java   # Gestion de la collection des tâches en mémoire
-│   ├── Main.java                 # Point d'entrée de l'application et boucle de menu
-│   ├── SaisieUtilisateur.java    # Gestion des entrées et validations console
-│   └── Tache.java                # Entité métier (identifiant, titre, priorité, échéance, statut)
-├── .gitignore                    # Fichiers et dossiers exclus du suivi Git
+│   └── main/
+│       ├── java/ca/inf1763/taskflow/
+│       │   ├── ExporteurExcel.java         # Exportation Excel .xlsx via Apache POI (US-13/14)
+│       │   ├── FichierCorrompuException.java
+│       │   ├── GestionnaireFichier.java    # Lecture et écriture fichier CSV
+│       │   ├── GestionnaireTaches.java     # Collection métier des tâches en mémoire
+│       │   ├── Main.java                   # Point d'entrée et boucle de menu
+│       │   ├── SaisieUtilisateur.java      # Interactions et validations console
+│       │   ├── Tache.java                  # Entité métier Tâche
+│       │   ├── TaskCsvSerializer.java      # Sérialisation/désérialisation CSV (RFC 4180)
+│       │   └── VueConsole.java             # Affichage console dédié (menus, tableaux, messages)
+│       └── resources/
+│           └── logback.xml                 # Configuration Logback (fichier logs/taskflow.log)
+├── verification/                 # Scénarios de non-régression et scripts de test
+├── mvnw / mvnw.cmd               # Maven Wrapper (aucune installation globale de Maven requise)
+├── pom.xml                       # Descripteur Maven (dépendances et Fat-JAR Shade)
 └── README.md                     # Documentation générale du projet
 ```
 
@@ -73,18 +88,30 @@ Mini_Projet_1-INF1763---01-Groupe--2/
 ### Instructions de compilation et d'exécution
 
 #### Prérequis
-* Java Development Kit (JDK) 8 ou version supérieure.
+* Java Development Kit (JDK) **17 ou version supérieure**.
 * Terminal configuré en UTF-8.
+* Aucune installation préalable de Maven n'est nécessaire grâce au Maven Wrapper (`mvnw` / `mvnw.cmd`).
 
-#### Compilation
+#### Construction du Fat-JAR exécutable
 Depuis la racine du projet :
+```powershell
+# Windows
+.\mvnw.cmd clean package
+```
 ```bash
-javac -encoding UTF-8 -d bin src/*.java
+# Linux / macOS
+./mvnw clean package
 ```
 
 #### Exécution
 ```bash
-java -Dfile.encoding=UTF-8 -cp bin Main
+java -jar target/taskflow-1.1.0.jar
+```
+
+#### Vérifications automatisées (Windows)
+```powershell
+.\verification\rejouer.ps1
+.\verification\tester_journalisation.ps1
 ```
 
 ---
@@ -112,9 +139,10 @@ Total     : 9
  7. Modifier/attribuer l'échéance d'une tâche
  8. Retirer l'échéance d'une tâche
  9. Sauvegarder les tâches dans le fichier local
+10. Exporter les tâches en Excel (.xlsx) [ou 'e']
  0. Quitter
 -------------------------------------------------
-Choisissez une option (0-9) :
+Choisissez une option (0-10) :
 ```
 
 #### Exemple d'affichage tabulaire (Option 4)
@@ -165,5 +193,7 @@ id,titre,priorite,echeance,statut
 
 ### Documentation du projet
 
+* [Documentation de construction, dépendances et Fat-JAR](docs/build.md)
+* [Journal des refactorings (R1 à R6)](docs/refactoring.md)
 * [Charte d'organisation et workflow Git](docs/organisation.md)
 * [Dossier de vérification et assurance qualité](docs/verification.md)

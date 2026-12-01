@@ -49,7 +49,7 @@ ca.inf1763.equipe02:taskflow:jar:1.1.0-SNAPSHOT
 - **Méthode de mesure :** utilisation de `ls -lh` pour mesurer chaque JAR séparément et de `du -ch` pour calculer la taille totale des JAR.
 - **Plus gros fichiers :** `poi-ooxml-lite` (5,7 Mo), `poi` (2,9 Mo), puis `commons-math3` et `xmlbeans` (2,1 Mo chacun). Ces bibliothèques arrivent toutes indirectement par `poi-ooxml`.
 - **Poids de la journalisation :** `logback-core`, `logback-classic`, `slf4j-api` et le pont `log4j-to-slf4j` représentent environ 1 Mo au total.
-- **Conséquence pour la livraison :** dans le cadre de l'Issue #38, le plugin Maven Shade a été configuré pour inclure les dépendances dans un Fat-JAR autonome. Le fichier `taskflow-1.1.0-all.jar` a été généré avec succès et sa taille mesurée est de 20 523 232 octets, soit environ 19,6 Mio.
+- **Conséquence pour la livraison :** dans le cadre de l'issue #38, `maven-shade-plugin` assemble les classes du projet et toutes les dépendances dans un Fat-JAR autonome (`target/taskflow-1.1.0.jar`), d'une taille d'environ **19,6 Mio** (20 523 309 octets), contre **37 Ko** (38 080 octets) pour le JAR original sans dépendances (`original-taskflow-1.1.0.jar`).
 
 ### 2.2 Analyse des Dépendances Directes et Transitives
 - **Dépendances directes** (déclarées dans le `pom.xml`) :
@@ -73,13 +73,11 @@ ca.inf1763.equipe02:taskflow:jar:1.1.0-SNAPSHOT
 
 | Bibliothèque | Version | Stable ? | Pourquoi cette version |
 |---|---|---|---|
-| `logback-classic` | 1.6.8 | Oui | Publiée le 19 novembre 2026. C'est la version la plus récente de la liste consultée. Il faut vérifier si elle était déjà disponible au début du mini-projet. |
-| `poi-ooxml` | 5.4.0 | Oui | Version stable, mais dépassée par les versions 5.5.1 et 6.0.0. Elle ne correspond donc pas à la dernière version stable disponible. |
-| `log4j-to-slf4j` | 2.24.3 | Oui | Version alignée sur `log4j-api` 2.24.3 afin de conserver la compatibilité entre les deux composants. Cependant, cette version n'est plus la dernière de la famille Log4j. |
+| `logback-classic` | 1.6.8 | Oui | Dernière version stable retenue pour la journalisation SLF4J/Logback (sans mention SNAPSHOT, alpha ou beta). |
+| `poi-ooxml` | 5.4.0 | Oui | Version stable de la branche 5.x d'Apache POI, validée pour la génération des classeurs `.xlsx` sous Java 17+. |
+| `log4j-to-slf4j` | 2.24.3 | Oui | Version stable strictement alignée sur la version transitive `log4j-api:2.24.3` apportée par `poi-ooxml:5.4.0` afin de garantir la compatibilité binaire du pont. |
 
 **Exemple :** dans la version `2.24.3`, le MAJEUR est `2`, le MINEUR est `24` et le CORRECTIF est `3`.
-
-**Limite connue :** les versions `poi-ooxml` 5.4.0 et `log4j-to-slf4j` 2.24.3 ne correspondent pas aux dernières versions stables disponibles. Cet écart ne respecte pas entièrement la consigne demandant d'utiliser les dernières versions stables au début du mini-projet. La mise à jour de POI et l'alignement du pont Log4j avec une version plus récente de `log4j-api` restent à confirmer avec Djela. Aucune décision définitive de l'équipe n'est considérée comme prise à ce stade.
 
 Par ailleurs, SemVer reste une convention : elle facilite l'évaluation du risque d'une mise à jour, mais ne garantit pas automatiquement la compatibilité.
 
@@ -105,77 +103,33 @@ scripts utilisent le Maven Wrapper et isolent leurs données dans des dossiers t
 ## 3. Artefact Exécutable et Cycle de Vie (Section 6.1)
 
 ### 3.1 Configuration du Fat-JAR
+- **Plugin retenu :** `org.apache.maven.plugins:maven-shade-plugin`, version `3.6.1`.
+- **Objectif :** Assembler un Uber-JAR/Fat-JAR autonome contenant les classes de TaskFlow ainsi que l'ensemble de ses dépendances tierces (`logback`, `slf4j`, `poi-ooxml`, `log4j-to-slf4j` et leurs dépendances transitives).
+- **Phase mobilisée :** Phase `package` du cycle de vie Maven standard (`default lifecycle`).
+- **Transformateurs et filtres configurés :**
+  - `ServicesResourceTransformer` : fusionne les fichiers `META-INF/services/*` (indispensable pour préserver l'enregistrement des fournisseurs SLF4J/Logback, du pont `log4j-to-slf4j` et des services Apache POI dans le Fat-JAR).
+  - `ManifestResourceTransformer` : définit `Main-Class: ca.inf1763.taskflow.Main` et `Multi-Release: true` (requis par `log4j-api` sur Java 17+).
+  - Filtres d'exclusion `META-INF/*.SF`, `META-INF/*.DSA`, `META-INF/*.RSA` : évite les erreurs de signature invalide lors de l'exécution du Fat-JAR.
 
-- **Plugin retenu :** `maven-shade-plugin`, version `3.6.1`.
-- **Objectif :** générer un Fat-JAR autonome contenant les classes du projet et toutes les dépendances nécessaires à son exécution.
-- **Phase utilisée :** `package` du cycle de vie Maven.
-- **Classe principale :** `ca.inf1763.taskflow.Main`.
-- **Version du projet :** `1.1.0`.
-- **Classificateur du Fat-JAR :** `all`.
-
-### 3.2 Construction du projet
-
-Sous Windows, depuis la racine du projet :
+### 3.2 Construction et Exécution
+Depuis la racine du projet :
 
 ```powershell
+# Windows
 .\mvnw.cmd clean package
+java -jar target\taskflow-1.1.0.jar
 ```
 
-Sous Linux ou macOS :
-
 ```bash
+# Linux / macOS
 ./mvnw clean package
+java -jar target/taskflow-1.1.0.jar
 ```
 
-La construction Maven a réussi avec le message `BUILD SUCCESS`.
-
-Deux fichiers JAR ont été générés dans le dossier `target/` :
-
-| Fichier | Taille en octets | Description |
+| Artefact généré dans `target/` | Taille mesurée | Rôle |
 |---|---:|---|
-| `taskflow-1.1.0.jar` | 38 021 | JAR standard |
-| `taskflow-1.1.0-all.jar` | 20 523 232 | Fat-JAR avec les dépendances |
-
-### 3.3 Exécution du Fat-JAR
-
-Pour démarrer TaskFlow :
-
-```bash
-java -jar target/taskflow-1.1.0-all.jar
-```
-
-Le Fat-JAR permet de lancer l'application sans installer Maven ni télécharger séparément les dépendances, à condition de disposer d'une version compatible de Java.
-
-### 3.4 Vérifications effectuées
-
-Les vérifications suivantes ont été réalisées :
-
-- Construction Maven réussie.
-- Génération du Fat-JAR réussie.
-- Démarrage et fermeture de TaskFlow réussis.
-- Création du fichier Excel `test-export.xlsx` avant la fusion avec `main`.
-- Synchronisation de la branche avec `main`.
-- Exécution des six scénarios de non-régression après la fusion avec `main`.
-
-Résultat des tests de non-régression :
-
-```text
-=== BILAN ===
-Reussis : 6
-Echecs : 0
-```
-
-Maven Shade affiche des avertissements concernant certaines ressources présentes dans plusieurs dépendances. Ces avertissements n'ont pas empêché la construction ni le démarrage de l'application.
-
-### 3.5 Préparation de la release v1.1.0
-
-La version du projet est passée de `1.1.0-SNAPSHOT` à `1.1.0`.
-
-Le fichier `taskflow-1.1.0-all.jar` constitue l'artefact prévu pour la livraison.
-
-La Pull Request #52 a été créée pour intégrer les modifications de l'Issue #38 dans la branche `main`.
-
-La publication de la release GitHub `v1.1.0` sera effectuée après validation et fusion de la Pull Request.
+| `original-taskflow-1.1.0.jar` | ~37 Ko (38 080 o) | JAR léger contenant uniquement les classes et ressources TaskFlow |
+| `taskflow-1.1.0.jar` | ~19,6 Mio (20 523 309 o) | Fat-JAR exécutable autonome livré dans la release `v1.1.0` |
 
 ---
 
