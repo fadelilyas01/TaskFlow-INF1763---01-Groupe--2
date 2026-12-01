@@ -49,7 +49,7 @@ ca.inf1763.equipe02:taskflow:jar:1.1.0-SNAPSHOT
 - **Méthode de mesure :** utilisation de `ls -lh` pour mesurer chaque JAR séparément et de `du -ch` pour calculer la taille totale des JAR.
 - **Plus gros fichiers :** `poi-ooxml-lite` (5,7 Mo), `poi` (2,9 Mo), puis `commons-math3` et `xmlbeans` (2,1 Mo chacun). Ces bibliothèques arrivent toutes indirectement par `poi-ooxml`.
 - **Poids de la journalisation :** `logback-core`, `logback-classic`, `slf4j-api` et le pont `log4j-to-slf4j` représentent environ 1 Mo au total.
-- **Conséquence pour la livraison :** le JAR actuel de TaskFlow ne contient pas les bibliothèques externes. Le ticket #38 devra prévoir leur inclusion dans la livraison. La taille du JAR unique contenant toutes les dépendances n'a pas encore été mesurée.
+- **Conséquence pour la livraison :** dans le cadre de l'Issue #38, le plugin Maven Shade a été configuré pour inclure les dépendances dans un Fat-JAR autonome. Le fichier `taskflow-1.1.0-all.jar` a été généré avec succès et sa taille mesurée est de 20 523 232 octets, soit environ 19,6 Mio.
 
 ### 2.2 Analyse des Dépendances Directes et Transitives
 - **Dépendances directes** (déclarées dans le `pom.xml`) :
@@ -103,11 +103,79 @@ scripts utilisent le Maven Wrapper et isolent leurs données dans des dossiers t
 ---
 
 ## 3. Artefact Exécutable et Cycle de Vie (Section 6.1)
-- **Plugin retenu :** `maven-shade-plugin`
-- **Objectif :** Assembler un Uber-JAR/Fat-JAR autonome contenant l'ensemble des classes du projet et des dépendances tierces.
-- **Phase mobilisée :** Phase `package` du cycle de vie Maven standard (`default lifecycle`).
-- **Configuration Manifest :** Spécification de `ca.inf1763.taskflow.Main` comme classe principale (`Main-Class`).
-- **Exécution :** `java -jar target/taskflow-1.1.0.jar` sur tout environnement disposant d'une JVM compatible.
+
+### 3.1 Configuration du Fat-JAR
+
+- **Plugin retenu :** `maven-shade-plugin`, version `3.6.1`.
+- **Objectif :** générer un Fat-JAR autonome contenant les classes du projet et toutes les dépendances nécessaires à son exécution.
+- **Phase utilisée :** `package` du cycle de vie Maven.
+- **Classe principale :** `ca.inf1763.taskflow.Main`.
+- **Version du projet :** `1.1.0`.
+- **Classificateur du Fat-JAR :** `all`.
+
+### 3.2 Construction du projet
+
+Sous Windows, depuis la racine du projet :
+
+```powershell
+.\mvnw.cmd clean package
+```
+
+Sous Linux ou macOS :
+
+```bash
+./mvnw clean package
+```
+
+La construction Maven a réussi avec le message `BUILD SUCCESS`.
+
+Deux fichiers JAR ont été générés dans le dossier `target/` :
+
+| Fichier | Taille en octets | Description |
+|---|---:|---|
+| `taskflow-1.1.0.jar` | 38 021 | JAR standard |
+| `taskflow-1.1.0-all.jar` | 20 523 232 | Fat-JAR avec les dépendances |
+
+### 3.3 Exécution du Fat-JAR
+
+Pour démarrer TaskFlow :
+
+```bash
+java -jar target/taskflow-1.1.0-all.jar
+```
+
+Le Fat-JAR permet de lancer l'application sans installer Maven ni télécharger séparément les dépendances, à condition de disposer d'une version compatible de Java.
+
+### 3.4 Vérifications effectuées
+
+Les vérifications suivantes ont été réalisées :
+
+- Construction Maven réussie.
+- Génération du Fat-JAR réussie.
+- Démarrage et fermeture de TaskFlow réussis.
+- Création du fichier Excel `test-export.xlsx` avant la fusion avec `main`.
+- Synchronisation de la branche avec `main`.
+- Exécution des six scénarios de non-régression après la fusion avec `main`.
+
+Résultat des tests de non-régression :
+
+```text
+=== BILAN ===
+Reussis : 6
+Echecs : 0
+```
+
+Maven Shade affiche des avertissements concernant certaines ressources présentes dans plusieurs dépendances. Ces avertissements n'ont pas empêché la construction ni le démarrage de l'application.
+
+### 3.5 Préparation de la release v1.1.0
+
+La version du projet est passée de `1.1.0-SNAPSHOT` à `1.1.0`.
+
+Le fichier `taskflow-1.1.0-all.jar` constitue l'artefact prévu pour la livraison.
+
+La Pull Request #52 a été créée pour intégrer les modifications de l'Issue #38 dans la branche `main`.
+
+La publication de la release GitHub `v1.1.0` sera effectuée après validation et fusion de la Pull Request.
 
 ---
 
