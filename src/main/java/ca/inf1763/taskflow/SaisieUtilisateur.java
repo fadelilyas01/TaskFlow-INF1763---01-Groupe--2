@@ -457,10 +457,14 @@ public class SaisieUtilisateur {
     }
 
     private void journaliserEchecSauvegarde(java.io.IOException erreur) {
+        journaliserErreurEntreeSortie("Échec de la sauvegarde", erreur);
+    }
+
+    private void journaliserErreurEntreeSortie(String message, java.io.IOException erreur) {
         // Le message d'une exception d'E/S peut contenir un chemin personnel.
         java.io.IOException erreurSansDonnees = new java.io.IOException(erreur.getClass().getName());
         erreurSansDonnees.setStackTrace(erreur.getStackTrace());
-        LOG.error("Échec de la sauvegarde", erreurSansDonnees);
+        LOG.error(message, erreurSansDonnees);
     }
 
     /**
@@ -488,11 +492,11 @@ public class SaisieUtilisateur {
         try {
             new ExporteurExcel().exporter(taches, cheminFichier);
             vue.afficherExportExcelReussi(taches.size(), cheminFichier);
-            LOG.info("Export Excel réussi : {} tâche(s) exportée(s) vers {}", taches.size(), cheminFichier);
+            LOG.info("Export Excel réussi : {} tâche(s) exportée(s)", taches.size());
             return true;
         } catch (java.io.IOException e) {
             vue.afficherErreurExportExcel(cheminFichier, e.getMessage());
-            LOG.error("Échec de l'exportation Excel", e);
+            journaliserErreurEntreeSortie("Échec de l'exportation Excel", e);
             return false;
         }
     }
