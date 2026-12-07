@@ -162,6 +162,19 @@ public class Tache {
     public void retirerEcheance() {
         this.echeance = null;
     }
+    
+    /**
+     * Vérifie si la tâche est en retard.
+     * Une tâche est en retard si son échéance est dépassée
+     * et si elle n'est pas terminée.
+     *
+     * @return true si la tâche est en retard
+     */
+    public boolean estEnRetard() {
+        return echeance != null
+                && echeance.isBefore(LocalDate.now())
+                && statut != Statut.TERMINEE;
+    }
 
     public Statut getStatut() {
         return statut;
