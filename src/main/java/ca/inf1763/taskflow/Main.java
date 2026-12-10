@@ -21,6 +21,7 @@ public class Main {
     private static final String OPTION_RETIRER_ECHEANCE = "8";
     private static final String OPTION_SAUVEGARDER = "9";
     private static final String OPTION_EXPORTER_EXCEL = "10";
+    private static final String OPTION_ENVOYER_RAPPORT = "11";
     private static final String OPTION_QUITTER = "0";
 
     public static void main(String[] args) {
@@ -39,6 +40,7 @@ public class Main {
 
         VueConsole vue = new VueConsole();
         SaisieUtilisateur saisieUtilisateur = new SaisieUtilisateur(scanner, vue);
+        ServiceRapports serviceRapports = new ServiceRapports();
 
         // US-11 & US-09 : Rechargement des données et vérification de conformité
         try {
@@ -102,6 +104,11 @@ public class Main {
                 case "E":
                     saisieUtilisateur.exporterExcelInteractive(gestionnaireTaches);
                     break;
+                case OPTION_ENVOYER_RAPPORT:
+                case "r":
+                case "R":
+                    executerEnvoiRapportSimule(gestionnaireTaches, serviceRapports, vue);
+                    break;
                 case OPTION_QUITTER:
                     vue.afficherAuRevoir();
                     continuer = false;
@@ -110,6 +117,22 @@ public class Main {
                     vue.afficherOptionInvalide();
                     LOG.warn("Option de menu invalide refusée : {}", choix);
             }
+        }
+    }
+
+    private static void executerEnvoiRapportSimule(
+            GestionnaireTaches gestionnaireTaches,
+            ServiceRapports serviceRapports,
+            VueConsole vue) {
+        String urlService = ServiceRapports.resoudreUrlRapports(System.getenv(), System.getProperties());
+        String cleSecrete = ServiceRapports.resoudreCleRapports(System.getenv(), System.getProperties());
+        try {
+            ServiceRapports.ResultatRapportSimule resultat = serviceRapports.simulerEnvoiRapport(
+                    gestionnaireTaches.getTaches(), urlService, cleSecrete);
+            vue.afficherRapportSimule(resultat);
+        } catch (IllegalArgumentException e) {
+            LOG.warn("Échec de la simulation d'envoi de rapport : paramètre de configuration manquant ou invalide");
+            vue.afficherErreurRapport(e.getMessage());
         }
     }
 }
