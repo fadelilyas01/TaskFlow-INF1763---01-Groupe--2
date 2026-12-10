@@ -1,0 +1,81 @@
+name: CI TaskFlow
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions: read-all
+
+jobs:
+  build:
+    name: Build, tests et vérification
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code source
+        uses: actions/checkout@v4
+
+      - name: Installer Java 17 (Temurin) avec cache Maven
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Compiler, exécuter les tests JUnit et générer le rapport JaCoCo
+        run: |
+          chmod +x mvnw
+          ./mvnw -B verify
+
+      - name: Exécuter le Fat-JAR sur un scénario de référence (env test)
+        env:
+          APP_ENV: test
+          RAPPORTS_CLE: ${{ secrets.RAPPORTS_CLE }}
+        run: |
+          set -euo pipefail
+          JAR_PATH="$(find "$PWD/target" -maxdepth 1 -type f -name 'taskflow-*.jar' ! -name 'original-*' | head -n 1)"
+          if [ -z "$JAR_PATH" ]; then
+            echo "Erreur : Fat-JAR introuvable dans target/." >&2
+            exit 1
+          fi
+
+          TMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DIR"' EXIT
+
+          (
+            cd "$TMP_DIR"
+            java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 \
+              -jar "$JAR_PATH" \
+              < "$GITHUB_WORKSPACE/verification/scenarios/scenario_01.in" \
+              > sortie.txt 2> erreur.txt
+          )
+
+          if [ -s "$TMP_DIR/erreur.txt" ]; then
+            echo "Erreur : sortie standard d'erreur non vide lors de l'exécution du scénario." >&2
+            cat "$TMP_DIR/erreur.txt" >&2
+            exit 1
+          fi
+
+          diff --strip-trailing-cr \
+            "$GITHUB_WORKSPACE/verification/references/scenario_01.out" \
+            "$TMP_DIR/sortie.txt"
+
+          echo "Scénario de non-régression validé sans écart."
+
+      - name: Publier l'artefact Fat-JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: taskflow-jar
+          path: |
+            target/taskflow-*.jar
+            !target/original-*.jar
+          if-no-files-found: error
+
+      - name: Publier le rapport de couverture JaCoCo
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: target/site/jacoco/
+          if-no-files-found: error
