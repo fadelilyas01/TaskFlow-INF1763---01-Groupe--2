@@ -83,6 +83,11 @@ public class GestionnaireTaches {
         if (tache == null) {
             throw new IllegalArgumentException("La tâche ne peut pas être nulle.");
         }
+        if (trouverTacheParId(tache.getId()) != null) {
+            throw new IllegalArgumentException(
+                "Une tâche avec l'identifiant #" + tache.getId() + " existe déjà."
+            );
+        }
 
         taches.add(tache);
 

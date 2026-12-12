@@ -172,4 +172,64 @@ class TacheTest {
             () -> assertFalse(tache.estEnRetard())
         );
     }
+
+    @Test
+    @DisplayName("Refuser un identifiant nul ou négatif")
+    void testerIdentifiantInvalide() {
+        assertAll(
+            () -> assertThrows(IllegalArgumentException.class, () -> new Tache(0, "Tâche invalide")),
+            () -> assertThrows(IllegalArgumentException.class, () -> new Tache(-5, "Tâche négative"))
+        );
+    }
+
+    @Test
+    @DisplayName("Priorite.fromString reconnaît les chiffres, les libellés accentués et rejette les valeurs inconnues")
+    void testerPrioriteFromString() {
+        assertAll(
+            () -> assertEquals(Tache.Priorite.NORMALE, Tache.Priorite.fromString(null)),
+            () -> assertEquals(Tache.Priorite.NORMALE, Tache.Priorite.fromString("   ")),
+            () -> assertEquals(Tache.Priorite.BASSE, Tache.Priorite.fromString("1")),
+            () -> assertEquals(Tache.Priorite.BASSE, Tache.Priorite.fromString("basse")),
+            () -> assertEquals(Tache.Priorite.NORMALE, Tache.Priorite.fromString("2")),
+            () -> assertEquals(Tache.Priorite.NORMALE, Tache.Priorite.fromString("Normale")),
+            () -> assertEquals(Tache.Priorite.ELEVEE, Tache.Priorite.fromString("3")),
+            () -> assertEquals(Tache.Priorite.ELEVEE, Tache.Priorite.fromString("Élevée")),
+            () -> assertEquals(Tache.Priorite.ELEVEE, Tache.Priorite.fromString("eleve")),
+            () -> assertThrows(IllegalArgumentException.class, () -> Tache.Priorite.fromString("URGENTE"))
+        );
+    }
+
+    @Test
+    @DisplayName("Statut.fromString reconnaît les statuts valides et rejette les valeurs inconnues")
+    void testerStatutFromString() {
+        assertAll(
+            () -> assertEquals(Tache.Statut.A_FAIRE, Tache.Statut.fromString(null)),
+            () -> assertEquals(Tache.Statut.A_FAIRE, Tache.Statut.fromString("")),
+            () -> assertEquals(Tache.Statut.A_FAIRE, Tache.Statut.fromString("À faire")),
+            () -> assertEquals(Tache.Statut.A_FAIRE, Tache.Statut.fromString("A_FAIRE")),
+            () -> assertEquals(Tache.Statut.EN_COURS, Tache.Statut.fromString("en cours")),
+            () -> assertEquals(Tache.Statut.EN_COURS, Tache.Statut.fromString("EN_COURS")),
+            () -> assertEquals(Tache.Statut.TERMINEE, Tache.Statut.fromString("Terminée")),
+            () -> assertEquals(Tache.Statut.TERMINEE, Tache.Statut.fromString("termine")),
+            () -> assertThrows(IllegalArgumentException.class, () -> Tache.Statut.fromString("ANNULEE"))
+        );
+    }
+
+    @Test
+    @DisplayName("equals, hashCode et toString respectent l'identité par identifiant")
+    void testerEqualsHashCodeEtToString() {
+        Tache t1 = new Tache(1, "Titre A");
+        Tache t1Bis = new Tache(1, "Titre B");
+        Tache t2 = new Tache(2, "Titre A");
+
+        assertAll(
+            () -> assertEquals(t1, t1),
+            () -> assertEquals(t1, t1Bis),
+            () -> assertEquals(t1.hashCode(), t1Bis.hashCode()),
+            () -> assertNotEquals(t1, t2),
+            () -> assertNotEquals(t1, "pas une tâche"),
+            () -> assertTrue(t1.toString().contains("#1")),
+            () -> assertTrue(t1.toString().contains("aucune"))
+        );
+    }
 }

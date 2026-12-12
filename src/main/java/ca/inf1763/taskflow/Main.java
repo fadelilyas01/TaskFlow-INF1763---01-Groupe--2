@@ -69,6 +69,10 @@ public class Main {
         while (continuer) {
             vue.afficherMenu();
             vue.afficherInviteChoix();
+            if (!scanner.hasNextLine()) {
+                LOG.info("Fin du flux d'entrée détectée, arrêt propre de l'application");
+                break;
+            }
             String choix = scanner.nextLine().trim();
 
             switch (choix) {

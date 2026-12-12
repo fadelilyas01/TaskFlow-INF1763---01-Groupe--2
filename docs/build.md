@@ -117,13 +117,13 @@ Depuis la racine du projet :
 ```powershell
 # Windows
 .\mvnw.cmd clean package
-java -jar target\taskflow-1.1.0.jar
+java -jar target\taskflow-1.2.0-SNAPSHOT.jar
 ```
 
 ```bash
 # Linux / macOS
 ./mvnw clean package
-java -jar target/taskflow-1.1.0.jar
+java -jar target/taskflow-1.2.0-SNAPSHOT.jar
 ```
 
 | Artefact généré dans `target/` | Taille mesurée | Rôle |

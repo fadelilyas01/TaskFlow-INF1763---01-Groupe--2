@@ -225,4 +225,12 @@ class GestionnaireTachesTest {
             () -> assertEquals(1, gestionnaire.getProchainId())
         );
     }
+
+    @Test
+    @DisplayName("Refuser l'ajout d'une tâche existante dont l'identifiant est déjà présent")
+    void ajouterTacheExistanteDoublonLeveException() {
+        gestionnaire.ajouterTacheExistante(new Tache(5, "Première"));
+        assertThrows(IllegalArgumentException.class,
+            () -> gestionnaire.ajouterTacheExistante(new Tache(5, "Doublon")));
+    }
 }

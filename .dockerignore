@@ -1,0 +1,10 @@
+.git/
+.github/
+bin/
+target/
+logs/
+exports/
+docs/
+verification/
+.env
+*.md

@@ -4,6 +4,10 @@ bin/
 out/
 target/
 logs/
+exports/
+
+# Secrets et environnement local
+.env
 
 # Environnements de développement (IDE)
 .idea/

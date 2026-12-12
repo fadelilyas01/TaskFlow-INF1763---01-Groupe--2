@@ -22,13 +22,28 @@ import java.util.Set;
 public class GestionnaireFichier {
 
     public static final String CHEMIN_PAR_DEFAUT = "data/taches.csv";
+    public static final String ENV_CHEMIN_DONNEES = "TASKFLOW_DONNEES";
     public static final String SEPARATEUR_CSV = TaskCsvSerializer.SEPARATEUR_CSV;
     public static final String ENTETE_CSV = TaskCsvSerializer.ENTETE_CSV;
 
     private final String cheminFichier;
 
     public GestionnaireFichier() {
-        this(CHEMIN_PAR_DEFAUT);
+        this(resoudreCheminParDefaut(System.getenv()));
+    }
+
+    /**
+     * Résout le chemin du fichier de données depuis la variable d'environnement
+     * {@code TASKFLOW_DONNEES} si définie, sinon retourne {@link #CHEMIN_PAR_DEFAUT}.
+     */
+    public static String resoudreCheminParDefaut(java.util.Map<String, String> env) {
+        if (env != null) {
+            String depuisEnv = env.get(ENV_CHEMIN_DONNEES);
+            if (depuisEnv != null && !depuisEnv.trim().isEmpty()) {
+                return depuisEnv.trim();
+            }
+        }
+        return CHEMIN_PAR_DEFAUT;
     }
 
     public GestionnaireFichier(String cheminFichier) {

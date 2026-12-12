@@ -18,11 +18,17 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Installer Java 17 (Temurin) avec cache Maven
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
           cache: maven
+
+      - name: Mettre en cache le Maven Wrapper
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: ${{ runner.os }}-maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
 
       - name: Compiler, exécuter les tests JUnit et générer le rapport JaCoCo
         run: |

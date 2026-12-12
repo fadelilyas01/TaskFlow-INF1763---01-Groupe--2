@@ -112,6 +112,9 @@ public class Tache {
      * @param statut   statut d'avancement de la tâche
      */
     public Tache(int id, String titre, Priorite priorite, LocalDate echeance, Statut statut) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("L'identifiant de la tâche doit être strictement positif.");
+        }
         if (titre == null || titre.trim().isEmpty()) {
             throw new IllegalArgumentException("Le titre ne peut pas être vide.");
         }

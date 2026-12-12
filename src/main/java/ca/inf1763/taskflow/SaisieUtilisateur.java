@@ -14,7 +14,6 @@ public class SaisieUtilisateur {
 
     private static final Logger LOG = LoggerFactory.getLogger(SaisieUtilisateur.class);
     private static final String MOT_ANNULATION = "annuler";
-    private static final String MESSAGE_AJOUT_ANNULE = "Opération annulée. Aucune tâche n'a été ajoutée.";
     private static final DateTimeFormatter FORMAT_DATE = TaskCsvSerializer.FORMAT_DATE;
     private final Scanner scanner;
     private final VueConsole vue;
@@ -46,6 +45,18 @@ public class SaisieUtilisateur {
     }
 
     /**
+     * Lit une ligne sur le flux d'entrée en gérant proprement la fin de flux (EOF).
+     *
+     * @return la ligne lue, ou null si le flux d'entrée est fermé.
+     */
+    private String lireLigne() {
+        if (!scanner.hasNextLine()) {
+            return null;
+        }
+        return scanner.nextLine();
+    }
+
+    /**
      * Vérifie si la chaîne saisie correspond au mot-clé d'annulation.
      */
     public boolean estAnnulation(String saisie) {
@@ -72,9 +83,8 @@ public class SaisieUtilisateur {
     public String demanderTitreValide() {
         while (true) {
             vue.afficherInviteTitre();
-            String saisie = scanner.nextLine();
-
-            if (estAnnulation(saisie)) {
+            String saisie = lireLigne();
+            if (saisie == null || estAnnulation(saisie)) {
                 return null;
             }
 
@@ -105,9 +115,8 @@ public class SaisieUtilisateur {
     public Tache.Priorite demanderPrioriteValide() {
         while (true) {
             vue.afficherInvitePriorite();
-            String saisie = scanner.nextLine();
-
-            if (estAnnulation(saisie)) {
+            String saisie = lireLigne();
+            if (saisie == null || estAnnulation(saisie)) {
                 return null;
             }
 
@@ -140,9 +149,8 @@ public class SaisieUtilisateur {
     public ResultatSaisieDate demanderDateOptionnelle() {
         while (true) {
             vue.afficherInviteEcheance();
-            String saisie = scanner.nextLine();
-
-            if (estAnnulation(saisie)) {
+            String saisie = lireLigne();
+            if (saisie == null || estAnnulation(saisie)) {
                 return ResultatSaisieDate.annuler();
             }
 
@@ -168,9 +176,8 @@ public class SaisieUtilisateur {
     public LocalDate demanderDateValide() {
         while (true) {
             vue.afficherInviteNouvelleEcheance();
-            String saisieDate = scanner.nextLine();
-
-            if (estAnnulation(saisieDate)) {
+            String saisieDate = lireLigne();
+            if (saisieDate == null || estAnnulation(saisieDate)) {
                 return null;
             }
 
@@ -275,9 +282,8 @@ public class SaisieUtilisateur {
      */
     public Tache demanderEtValiderTacheExistante(GestionnaireTaches gestionnaire, String messagePrompt) {
         vue.afficherInvite(messagePrompt);
-        String saisie = scanner.nextLine();
-
-        if (estAnnulation(saisie)) {
+        String saisie = lireLigne();
+        if (saisie == null || estAnnulation(saisie)) {
             vue.afficherOperationAnnulee();
             return null;
         }
@@ -474,17 +480,17 @@ public class SaisieUtilisateur {
      * @return true si l'exportation a réussi, false sinon.
      */
     public boolean exporterExcelInteractive(GestionnaireTaches gestionnaire) {
-        return exporterExcelInteractive(gestionnaire, ExporteurExcel.CHEMIN_PAR_DEFAUT);
+        return exporterExcelInteractive(gestionnaire, ExporteurExcel.resoudreCheminParDefaut(System.getenv()));
     }
 
     public boolean exporterExcelInteractive(GestionnaireTaches gestionnaire, String cheminParDefaut) {
         vue.afficherInviteCheminExcel(cheminParDefaut);
-        String saisie = scanner.nextLine().trim();
-
-        if (estAnnulation(saisie)) {
+        String ligne = lireLigne();
+        if (ligne == null || estAnnulation(ligne)) {
             vue.afficherOperationAnnulee();
             return false;
         }
+        String saisie = ligne.trim();
 
         String cheminFichier = saisie.isEmpty() ? cheminParDefaut : saisie;
         java.util.List<Tache> taches = gestionnaire.getTaches();

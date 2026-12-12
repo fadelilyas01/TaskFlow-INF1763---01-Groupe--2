@@ -55,7 +55,7 @@ public class VueConsole {
     }
 
     public void afficherErreurAccesFichier(String detail) {
-        System.err.println("Erreur d'accès au fichier de données : " + detail);
+        System.err.println("Erreur d'accès au fichier de données. Vérifiez les permissions et l'emplacement du fichier.");
     }
 
     /**
@@ -227,13 +227,11 @@ public class VueConsole {
         System.out.println("Échec de la sauvegarde : impossible d'écrire dans \""
             + chemin
             + "\" (permissions restreintes ou chemin invalide). Aucune tâche n'a été enregistrée.");
-        System.out.println("Détail : " + detail);
     }
 
     public void afficherErreurEntreeSortie(String detail) {
         System.out.println("Échec de la sauvegarde : une erreur d'entrée/sortie est survenue. "
             + "Aucune tâche n'a été enregistrée.");
-        System.out.println("Détail : " + detail);
     }
 
     public void afficherInviteCheminExcel(String cheminParDefaut) {
@@ -246,9 +244,7 @@ public class VueConsole {
 
     public void afficherErreurExportExcel(String cheminFichier, String detail) {
         System.err.println("Échec de l'exportation Excel : impossible d'écrire dans le fichier \"" + cheminFichier + "\".");
-        if (detail != null && !detail.isEmpty()) {
-            System.err.println("Détail : " + detail);
-        }
+        System.err.println("Vérifiez que le dossier cible existe et que le fichier n'est pas ouvert dans une autre application.");
     }
 
     /**
