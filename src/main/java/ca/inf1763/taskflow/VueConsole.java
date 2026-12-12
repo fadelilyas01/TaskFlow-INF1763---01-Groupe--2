@@ -250,4 +250,28 @@ public class VueConsole {
             System.err.println("Détail : " + detail);
         }
     }
+
+    /**
+     * Affiche le résumé des tâches et les détails de l'envoi simulé au service de rapports (US-15).
+     * La clé secrète reçue doit déjà être masquée.
+     *
+     * @param resultat résultat de la simulation de rapport
+     */
+    public void afficherRapportSimule(ServiceRapports.ResultatRapportSimule resultat) {
+        ServiceRapports.ResumeTaches resume = resultat.resume();
+        System.out.println("\n=== Résumé des tâches — Envoi simulé au service de rapports ===");
+        System.out.println("À faire    : " + resume.aFaire());
+        System.out.println("En cours   : " + resume.enCours());
+        System.out.println("Terminées  : " + resume.terminees());
+        System.out.println("En retard  : " + resume.enRetard());
+        System.out.println("Total      : " + resume.total());
+        System.out.println("---------------------------------------------------------------");
+        System.out.println("Service    : " + resultat.urlService());
+        System.out.println("Clé accès  : " + resultat.cleMasquee());
+        System.out.println("Statut     : Envoi simulé avec succès (aucun appel réseau effectué).");
+    }
+
+    public void afficherErreurRapport(String message) {
+        System.err.println("Erreur [US-15] : " + message);
+    }
 }
