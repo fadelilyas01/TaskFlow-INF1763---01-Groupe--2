@@ -23,7 +23,7 @@ Le `Dockerfile` fonctionne en deux étapes :
 
 Le `.dockerignore` exclut notamment `.git/`, `.github/`, `target/`, `logs/`, `exports/`, `docs/`, `verification/` et `.env`. Le Dockerfile ne copie que `.mvn/`, `mvnw`, `pom.xml` et `src/` : aucun secret n'est embarqué dans l'image.
 
-Résultat observé : image `taskflow:1.2.0` de 88,7 Mo. La première construction a pris environ 5 minutes (téléchargement des images et des dépendances Maven, plus l'émulation décrite à la section 7).
+Résultat observé : image `taskflow:1.2.0` dont le contenu fait 88,7 Mo (304 Mo d'espace disque utilisé). La première construction a pris environ 5 minutes (téléchargement des images et des dépendances Maven, plus l'émulation décrite à la section 7).
 
 ## 3. Lancement interactif
 
