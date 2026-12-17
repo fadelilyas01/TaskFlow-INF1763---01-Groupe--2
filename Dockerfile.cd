@@ -1,0 +1,19 @@
+# Image d'exécution minimale et non-root assemblée à partir du Fat-JAR déjà testé par le job CI
+FROM eclipse-temurin:17-jre-alpine
+
+WORKDIR /app
+
+RUN addgroup -g 10001 -S taskflow \
+    && adduser -u 10001 -S -G taskflow taskflow \
+    && mkdir -p /app/logs /data /exports \
+    && chown -R 10001:10001 /app /data /exports
+
+COPY --chown=10001:10001 dist/taskflow.jar /app/taskflow.jar
+
+USER 10001:10001
+
+ENV APP_ENV=prod \
+    TASKFLOW_DONNEES=/data/taches.csv \
+    TASKFLOW_EXPORTS=/exports
+
+ENTRYPOINT ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8", "-jar", "/app/taskflow.jar"]
