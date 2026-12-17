@@ -1,5 +1,5 @@
 # INF1763 — Techniques et outils professionnels de développement logiciel
-## Mini-Projet 3 : TaskFlow v1.2.0-SNAPSHOT (Gestionnaire de tâches en console)
+## Mini-Projet 3 : TaskFlow v1.2.0 (Gestionnaire de tâches en console)
 
 **Université du Québec en Outaouais (UQO)**  
 **Département d'informatique et d'ingénierie**  
@@ -23,14 +23,15 @@
 ### Présentation du projet
 TaskFlow est une application en ligne de commande développée en Java (**JDK 17+**, construite avec **Maven Wrapper**) dans le cadre du cours INF1763. L'application permet la gestion de tâches de soutien technique, assure la persistance locale au format CSV (`data/taches.csv`), l'exportation au format Excel (`.xlsx` via Apache POI) et la journalisation applicative dans `logs/taskflow.log` (SLF4J + Logback).
 
-La version **v1.2.0-SNAPSHOT** (Mini-Projet 3) prolonge les versions `v1.0.0` et `v1.1.0` avec :
+La version **v1.2.0** (Mini-Projet 3) prolonge les versions `v1.0.0` et `v1.1.0` avec :
 * Refactoring complet du code (R1 à R6 : séparation CSV, constantes, extraction de méthodes, vue console `VueConsole`, renommage explicite, déduplication).
 * Construction standardisée Maven + Maven Wrapper (`mvnw` / `mvnw.cmd`) et packaging Fat-JAR autonome (`maven-shade-plugin`).
 * **US-13 / US-14** : Exportation des tâches en classeur Excel `.xlsx` (`ExporteurExcel` via Apache POI) avec gestion des cas limites (liste vide, dossier inexistant) et neutralisation des formules (CWE-1236).
-* **US-15** : Calcul du résumé des tâches et simulation d'envoi de rapport (`ServiceRapports`, option `11` ou `r`) avec configuration externalisée (`RAPPORTS_URL`, `RAPPORTS_CLE`) et masquage des secrets.
-* Suite de tests unitaires **JUnit 5** + mesure de couverture **JaCoCo** (`target/site/jacoco/`).
-* Pipeline d'intégration continue **GitHub Actions** (`.github/workflows/ci.yml`) et exécution conteneurisée **Docker / Docker Compose** (`Dockerfile`, `compose.yaml`, `.env.example`).
+* **US-15** : Calcul du résumé des tâches et simulation d'envoi de rapport (`ServiceRapports`, option `11` ou `r`) avec configuration multi-environnements (`dev`, `test`, `prod`), ordre de priorité strict (`-D` > env > `application-<env>.properties` > `application.properties`) et masquage des secrets (`ConfigurationTaskFlow`).
+* Suite de **63 tests unitaires JUnit 5** + mesure de couverture **JaCoCo** (`target/site/jacoco/`).
+* Pipeline CI/CD **GitHub Actions** (`.github/workflows/ci.yml`) avec publication continue d'images Docker sur **GitHub Container Registry (GHCR)** (`ghcr.io/fadelilyas01/taskflow`) et exécution conteneurisée **Docker / Docker Compose** (`Dockerfile`, `Dockerfile.cd`, `compose.yaml`, `.env.example`).
 * Journalisation standardisée SLF4J/Logback dans `logs/taskflow.log` avec redirection des appels Log4j d'Apache POI (`log4j-to-slf4j`), sans exposition de données personnelles ni pollution de la console.
+* **Documentation complète** : [docs/Documentation_TaskFlow.docx](docs/Documentation_TaskFlow.docx).
 
 ---
 
@@ -108,7 +109,7 @@ Depuis la racine du projet :
 
 #### Exécution
 ```bash
-java -jar target/taskflow-1.2.0-SNAPSHOT.jar
+APP_ENV=dev RAPPORTS_CLE=votre_cle_locale java -jar target/taskflow-1.2.0.jar
 ```
 
 #### Tests unitaires et couverture JaCoCo
@@ -224,6 +225,8 @@ Tous les chemins utilisés par TaskFlow sont **relatifs au répertoire courant d
 
 ### Documentation du projet
 
+* **[Documentation technique complète TaskFlow 1.2.0 (Word)](docs/Documentation_TaskFlow.docx)**
+* [Documentation de l'exécution conteneurisée (Docker & Compose)](docs/docker.md)
 * [Documentation de construction, dépendances et Fat-JAR](docs/build.md)
 * [Journal des refactorings (R1 à R6)](docs/refactoring.md)
 * [Charte d'organisation et workflow Git](docs/organisation.md)
