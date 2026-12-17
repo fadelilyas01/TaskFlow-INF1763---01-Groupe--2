@@ -85,3 +85,70 @@ jobs:
           name: jacoco-report
           path: target/site/jacoco/
           if-no-files-found: error
+
+  publier:
+    name: Publier l'image Docker sur GHCR
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Récupérer le code source
+        uses: actions/checkout@v4
+
+      - name: Télécharger le Fat-JAR déjà testé par le job build
+        uses: actions/download-artifact@v4
+        with:
+          name: taskflow-jar
+          path: dist
+
+      - name: Préparer le Fat-JAR et les étiquettes traçables
+        id: meta
+        run: |
+          set -euo pipefail
+          JAR_FILE="$(find dist -maxdepth 1 -type f -name 'taskflow-*.jar' | head -n 1)"
+          if [ -z "$JAR_FILE" ]; then
+            echo "Erreur : artefact Fat-JAR introuvable dans dist/." >&2
+            exit 1
+          fi
+          mv "$JAR_FILE" dist/taskflow.jar
+
+          VERSION="$(sed -n 's|.*<version>\([^<]*\)</version>.*|\1|p' pom.xml | head -n 1)"
+          SHORT_SHA="${GITHUB_SHA::7}"
+          OWNER_LOWER="$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
+          IMAGE="ghcr.io/${OWNER_LOWER}/taskflow"
+
+          echo "image=${IMAGE}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "run_tag=${VERSION}-run.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "sha_tag=sha-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Se connecter au registre GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Construire et publier l'image Docker traçable (sans recompiler)
+        run: |
+          set -euo pipefail
+          IMAGE="${{ steps.meta.outputs.image }}"
+          VERSION="${{ steps.meta.outputs.version }}"
+          RUN_TAG="${{ steps.meta.outputs.run_tag }}"
+          SHA_TAG="${{ steps.meta.outputs.sha_tag }}"
+
+          docker build -f Dockerfile.cd \
+            -t "${IMAGE}:${RUN_TAG}" \
+            -t "${IMAGE}:${SHA_TAG}" \
+            -t "${IMAGE}:${VERSION}" \
+            -t "${IMAGE}:latest" \
+            .
+
+          docker push "${IMAGE}:${RUN_TAG}"
+          docker push "${IMAGE}:${SHA_TAG}"
+          docker push "${IMAGE}:${VERSION}"
+          docker push "${IMAGE}:latest"
