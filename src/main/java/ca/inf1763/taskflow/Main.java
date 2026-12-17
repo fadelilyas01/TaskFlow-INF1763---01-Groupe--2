@@ -26,16 +26,26 @@ public class Main {
 
     public static void main(String[] args) {
         LOG.info("Démarrage de TaskFlow");
+        ConfigurationTaskFlow configuration;
         try {
-            executer();
+            configuration = ConfigurationTaskFlow.charger();
+        } catch (IllegalStateException e) {
+            LOG.error("Échec du chargement de la configuration : {}", e.getMessage());
+            System.err.println("ERREUR DE CONFIGURATION : " + e.getMessage());
+            System.exit(1);
+            return;
+        }
+        LOG.info("Environnement actif : {}", configuration.getEnvironnement());
+        try {
+            executer(configuration);
         } finally {
             LOG.info("Arrêt de TaskFlow");
         }
     }
 
-    private static void executer() {
+    private static void executer(ConfigurationTaskFlow configuration) {
         Scanner scanner = new Scanner(System.in);
-        GestionnaireFichier gestionnaireFichier = new GestionnaireFichier();
+        GestionnaireFichier gestionnaireFichier = new GestionnaireFichier(configuration.getCheminDonnees());
         GestionnaireTaches gestionnaireTaches = new GestionnaireTaches();
 
         VueConsole vue = new VueConsole();
@@ -106,12 +116,13 @@ public class Main {
                 case OPTION_EXPORTER_EXCEL:
                 case "e":
                 case "E":
-                    saisieUtilisateur.exporterExcelInteractive(gestionnaireTaches);
+                    saisieUtilisateur.exporterExcelInteractive(
+                            gestionnaireTaches, configuration.getCheminExportExcelParDefaut());
                     break;
                 case OPTION_ENVOYER_RAPPORT:
                 case "r":
                 case "R":
-                    executerEnvoiRapportSimule(gestionnaireTaches, serviceRapports, vue);
+                    executerEnvoiRapportSimule(gestionnaireTaches, serviceRapports, configuration, vue);
                     break;
                 case OPTION_QUITTER:
                     vue.afficherAuRevoir();
@@ -127,12 +138,13 @@ public class Main {
     private static void executerEnvoiRapportSimule(
             GestionnaireTaches gestionnaireTaches,
             ServiceRapports serviceRapports,
+            ConfigurationTaskFlow configuration,
             VueConsole vue) {
-        String urlService = ServiceRapports.resoudreUrlRapports(System.getenv(), System.getProperties());
-        String cleSecrete = ServiceRapports.resoudreCleRapports(System.getenv(), System.getProperties());
         try {
             ServiceRapports.ResultatRapportSimule resultat = serviceRapports.simulerEnvoiRapport(
-                    gestionnaireTaches.getTaches(), urlService, cleSecrete);
+                    gestionnaireTaches.getTaches(),
+                    configuration.getRapportsUrl(),
+                    configuration.getRapportsCle());
             vue.afficherRapportSimule(resultat);
         } catch (IllegalArgumentException e) {
             LOG.warn("Échec de la simulation d'envoi de rapport : paramètre de configuration manquant ou invalide");
