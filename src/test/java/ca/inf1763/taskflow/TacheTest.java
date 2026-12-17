@@ -232,4 +232,25 @@ class TacheTest {
             () -> assertTrue(t1.toString().contains("aucune"))
         );
     }
+
+    @Test
+    @DisplayName("Refuser un titre contenant un saut de ligne afin d'éviter la corruption du CSV")
+    void testerRefusTitreAvecSautDeLigne() {
+        Tache tache = new Tache(1, "Titre valide");
+
+        assertAll(
+            () -> assertThrows(
+                IllegalArgumentException.class,
+                () -> new Tache(2, "Ligne 1\nLigne 2")
+            ),
+            () -> assertThrows(
+                IllegalArgumentException.class,
+                () -> new Tache(3, "Ligne 1\r\nLigne 2")
+            ),
+            () -> assertThrows(
+                IllegalArgumentException.class,
+                () -> tache.setTitre("Titre\ninterdit")
+            )
+        );
+    }
 }

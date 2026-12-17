@@ -118,6 +118,9 @@ public class Tache {
         if (titre == null || titre.trim().isEmpty()) {
             throw new IllegalArgumentException("Le titre ne peut pas être vide.");
         }
+        if (titre.indexOf('\n') >= 0 || titre.indexOf('\r') >= 0) {
+            throw new IllegalArgumentException("Le titre ne peut pas contenir de saut de ligne.");
+        }
         this.id = id;
         this.titre = titre.trim();
         this.priorite = (priorite != null) ? priorite : Priorite.NORMALE;
@@ -136,6 +139,9 @@ public class Tache {
     public void setTitre(String titre) {
         if (titre == null || titre.trim().isEmpty()) {
             throw new IllegalArgumentException("Le titre ne peut pas être vide.");
+        }
+        if (titre.indexOf('\n') >= 0 || titre.indexOf('\r') >= 0) {
+            throw new IllegalArgumentException("Le titre ne peut pas contenir de saut de ligne.");
         }
         this.titre = titre.trim();
     }
