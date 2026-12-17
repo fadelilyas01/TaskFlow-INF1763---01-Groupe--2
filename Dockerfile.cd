@@ -1,10 +1,10 @@
-# Image d'exécution minimale et non-root assemblée à partir du Fat-JAR déjà testé par le job CI
-FROM eclipse-temurin:17-jre-alpine
+# Image d'exécution assemblée à partir du Fat-JAR déjà testé par le job build
+FROM eclipse-temurin:17-jre
 
 WORKDIR /app
 
-RUN addgroup -g 10001 -S taskflow \
-    && adduser -u 10001 -S -G taskflow taskflow \
+RUN groupadd -g 10001 taskflow \
+    && useradd -u 10001 -g taskflow -M -s /usr/sbin/nologin taskflow \
     && mkdir -p /app/logs /data /exports \
     && chown -R 10001:10001 /app /data /exports
 
