@@ -25,15 +25,14 @@
 ### Présentation du projet
 TaskFlow est une application en ligne de commande développée en Java (**JDK 17+**, construite avec **Maven Wrapper**) dans le cadre du cours INF1763. L'application permet la gestion de tâches de soutien technique, assure la persistance locale au format CSV (`data/taches.csv`), l'exportation au format Excel (`.xlsx` via Apache POI) et la journalisation applicative dans `logs/taskflow.log` (SLF4J + Logback).
 
-La version **v1.2.0** (Mini-Projet 3) prolonge les versions `v1.0.0` et `v1.1.0` avec :
-* Refactoring complet du code (R1 à R6 : séparation CSV, constantes, extraction de méthodes, vue console `VueConsole`, renommage explicite, déduplication).
-* Construction standardisée Maven + Maven Wrapper (`mvnw` / `mvnw.cmd`) et packaging Fat-JAR autonome (`maven-shade-plugin`).
-* **US-13 / US-14** : Exportation des tâches en classeur Excel `.xlsx` (`ExporteurExcel` via Apache POI) avec gestion des cas limites (liste vide, dossier inexistant) et neutralisation des formules (CWE-1236).
-* **US-15** : Calcul du résumé des tâches et simulation d'envoi de rapport (`ServiceRapports`, option `11` ou `r`) avec configuration multi-environnements (`dev`, `test`, `prod`), ordre de priorité strict (`-D` > env > `application-<env>.properties` > `application.properties`) et masquage des secrets (`ConfigurationTaskFlow`).
-* Suite de **63 tests unitaires JUnit 5** + mesure de couverture **JaCoCo** (`target/site/jacoco/`).
-* Pipeline CI/CD **GitHub Actions** (`.github/workflows/ci.yml`) avec publication continue d'images Docker sur **GitHub Container Registry (GHCR)** (`ghcr.io/fadelilyas01/taskflow`) et exécution conteneurisée **Docker / Docker Compose** (`Dockerfile`, `Dockerfile.cd`, `compose.yaml`, `.env.example`).
-* Journalisation standardisée SLF4J/Logback dans `logs/taskflow.log` avec redirection des appels Log4j d'Apache POI (`log4j-to-slf4j`), sans exposition de données personnelles ni pollution de la console.
-* **Documentation complète** : [docs/Documentation_TaskFlow.docx](docs/Documentation_TaskFlow.docx).
+Évolution par version :
+* **v1.0.0 (Mini-Projet 1)** : 12 récits utilisateurs (**US-01 à US-12**), gestion des tâches en console et persistance CSV RFC 4180.
+* **v1.1.0 (Mini-Projet 2)** : refactorings **R1 à R6** avec filet de sécurité, migration **Maven + Maven Wrapper**, exportation Excel `.xlsx` (`ExporteurExcel` via Apache POI — **US-13 / US-14**), journalisation **SLF4J / Logback** dans `logs/taskflow.log` avec pont `log4j-to-slf4j`, et packaging Fat-JAR autonome (`maven-shade-plugin`).
+* **v1.2.0 (Mini-Projet 3)** :
+  * **US-15** : calcul du résumé des tâches et simulation d'envoi de rapport (`ServiceRapports`, option `11` ou `r`) avec configuration multi-environnements (`dev`, `test`, `prod`), ordre de priorité strict (`-D` > env > `application-<env>.properties` > `application.properties`) et masquage des secrets (`ConfigurationTaskFlow`).
+  * Suite de **63 tests unitaires JUnit 5** + mesure de couverture **JaCoCo** (`target/site/jacoco/`).
+  * Pipeline CI/CD **GitHub Actions** (`.github/workflows/ci.yml`) avec publication continue d'images Docker sur **GitHub Container Registry (GHCR)** (`ghcr.io/fadelilyas01/taskflow`) et exécution conteneurisée **Docker / Docker Compose** (`Dockerfile`, `Dockerfile.cd`, `compose.yaml`, `.env.example`).
+  * **Documentation complète** : [docs/Documentation_TaskFlow.docx](docs/Documentation_TaskFlow.docx).
 
 ---
 
