@@ -12,11 +12,13 @@
 
 | Membre | Identifiant GitHub | Rôle | Contributions & User Stories |
 | :--- | :--- | :--- | :--- |
-| **Ilyas Fadel** | [`fadelilyas01`](https://github.com/fadelilyas01) | Lead Développeur / Persistance & Tâches | **US-07**, **US-08**, **US-11** (PRs [#14](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/14), [#15](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/15), [#16](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/16)) |
-| **Souleymane Traoré** | [`TSouleymane`](https://github.com/TSouleymane) | Développeur / Création de tâches | **US-01**, **US-03**, **US-12** (PRs [#17](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/17), [#18](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/18), [#19](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/19)) |
-| **Djela** | [`Djela7`](https://github.com/Djela7) | Développeur / Statuts & Priorités | **US-02**, **US-04**, **US-12** (PRs [#19](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/19), [#20](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/20), [#21](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/21)) |
-| **Alpha** | [`ygseven`](https://github.com/ygseven) | Développeur / Édition & Robustesse | **US-05**, **US-06**, **US-11** (PRs [#16](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/16), [#22](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/22), [#23](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/23)) |
-| **Serigne Fallou** | [`serignefalloud079`](https://github.com/serignefalloud079) | Développeur / Rechargement & Continuité | **US-09**, **US-10** (PRs [#24](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/24), [#25](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/25)) |
+| **Ilyas Fadel** | [`fadelilyas01`](https://github.com/fadelilyas01) | Lead Développeur / Persistance & CI | **US-07**, **US-08**, **US-11*** (PRs [#14](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/14), [#15](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/15), [#16](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/16)), MP2/MP3 ([#44](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/44), [#46](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/46), [#66](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/66), [#67](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/67)) |
+| **Souleymane Traoré** | [`TSouleymane`](https://github.com/TSouleymane) | Développeur / Création, Config & Docker | **US-01**, **US-03**, **US-12*** (PRs [#17](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/17), [#18](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/18), [#19](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/19)), MP2/MP3 ([#47](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/47), [#74](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/74), [#78](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/78), [#79](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/79)) |
+| **Djela** | [`Djela7`](https://github.com/Djela7) | Développeur / Statuts, Export & Rapports | **US-02**, **US-04**, **US-12*** (PRs [#19](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/19), [#20](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/20), [#21](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/21)), **US-13/14**, **US-15** ([#50](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/50), [#69](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/69), [#70](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/70)) |
+| **Alpha** | [`ygseven`](https://github.com/ygseven) | Développeur / Édition, Tests & Docker | **US-05**, **US-06**, **US-11*** (PRs [#16](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/16), [#22](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/22), [#23](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/23)), MP2/MP3 ([#48](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/48), [#72](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/72), [#73](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/73)) |
+| **Serigne Fallou** | [`serignefalloud079`](https://github.com/serignefalloud079) | Développeur / Rechargement, Tests & CD | **US-09**, **US-10** (PRs [#24](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/24), [#25](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/25)), MP2/MP3 ([#42](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/42), [#43](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/43), [#64](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/64), [#76](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/76)) |
+
+> *\* Travail en binôme : les récits **US-11** (PR #16, `fadelilyas01` & `ygseven`) et **US-12** (PR #19, `TSouleymane` & `Djela7`) ont été réalisés en collaboration, ce qui explique leur présence chez les deux co-auteurs.*
 
 ---
 
@@ -35,56 +37,77 @@ La version **v1.2.0** (Mini-Projet 3) prolonge les versions `v1.0.0` et `v1.1.0`
 
 ---
 
-### Matrice des 12 User Stories
+### Matrice des 15 User Stories (v1.0.0 à v1.2.0)
 
-| Réf | Intitulé de la User Story | Priorité | Estimation | Statut | Pull Request |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **US-01** | Ajouter une tâche avec seulement un titre | Normale | 2 SP | Validé | [PR #17](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/17) |
-| **US-02** | Ajouter une tâche en choisissant la priorité (`Basse`, `Normale`, `Élevée`) | Normale | 2 SP | Validé | [PR #20](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/20) |
-| **US-03** | Ajouter une tâche avec une échéance (`AAAA-MM-JJ`) | Normale | 2 SP | Validé | [PR #18](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/18) |
-| **US-04** | Marquer une tâche comme terminée | Élevée | 2 SP | Validé | [PR #21](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/21) |
-| **US-05** | Modifier la priorité d'une tâche existante | Normale | 2 SP | Validé | [PR #22](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/22) |
-| **US-06** | Attribuer ou modifier l'échéance d'une tâche existante | Normale | 3 SP | Validé | [PR #23](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/23) |
-| **US-07** | Retirer l'échéance d'une tâche existante | Basse | 1 SP | Validé | [PR #14](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/14) |
-| **US-08** | Sauvegarde explicite des données dans un fichier local | Élevée | 3 SP | Validé | [PR #15](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/15) |
-| **US-09** | Rechargement automatique au démarrage | Élevée | 3 SP | Validé | [PR #24](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/24) |
-| **US-10** | Continuité et unicité des identifiants après rechargement | Normale | 2 SP | Validé | [PR #25](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/25) |
-| **US-11** | Détection et gestion d'un fichier corrompu ou illisible | Normale | 3 SP | Validé | [PR #16](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/16) |
-| **US-12** | Signalement des échecs d'écriture lors de la sauvegarde | Normale | 2 SP | Validé | [PR #19](https://github.com/fadelilyas01/Mini_Projet_1-INF1763---01-Groupe--2/pull/19) |
+| Réf | Intitulé de la User Story | Version | Priorité | Estimation | Statut | Pull Request |
+| :--- | :--- | :---: | :--- | :--- | :--- | :--- |
+| **US-01** | Ajouter une tâche avec seulement un titre | v1.0.0 | Normale | 2 SP | Validé | [PR #17](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/17) |
+| **US-02** | Ajouter une tâche en choisissant la priorité (`Basse`, `Normale`, `Élevée`) | v1.0.0 | Normale | 2 SP | Validé | [PR #20](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/20) |
+| **US-03** | Ajouter une tâche avec une échéance (`AAAA-MM-JJ`) | v1.0.0 | Normale | 2 SP | Validé | [PR #18](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/18) |
+| **US-04** | Marquer une tâche comme terminée | v1.0.0 | Élevée | 2 SP | Validé | [PR #21](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/21) |
+| **US-05** | Modifier la priorité d'une tâche existante | v1.0.0 | Normale | 2 SP | Validé | [PR #22](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/22) |
+| **US-06** | Attribuer ou modifier l'échéance d'une tâche existante | v1.0.0 | Normale | 3 SP | Validé | [PR #23](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/23) |
+| **US-07** | Retirer l'échéance d'une tâche existante | v1.0.0 | Basse | 1 SP | Validé | [PR #14](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/14) |
+| **US-08** | Sauvegarde explicite des données dans un fichier local | v1.0.0 | Élevée | 3 SP | Validé | [PR #15](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/15) |
+| **US-09** | Rechargement automatique au démarrage | v1.0.0 | Élevée | 3 SP | Validé | [PR #24](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/24) |
+| **US-10** | Continuité et unicité des identifiants après rechargement | v1.0.0 | Normale | 2 SP | Validé | [PR #25](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/25) |
+| **US-11** | Détection et gestion d'un fichier corrompu ou illisible *(binôme)* | v1.0.0 | Normale | 3 SP | Validé | [PR #16](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/16) |
+| **US-12** | Signalement des échecs d'écriture lors de la sauvegarde *(binôme)* | v1.0.0 | Normale | 2 SP | Validé | [PR #19](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/19) |
+| **US-13** | Exporter la liste des tâches vers un classeur Excel (`.xlsx` via Apache POI) | v1.1.0 | Élevée | 3 SP | Validé | [PR #50](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/50) |
+| **US-14** | Gestion des cas limites et erreurs d'exportation Excel (liste vide, dossier inexistant) | v1.1.0 | Normale | 2 SP | Validé | [PR #50](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/50) |
+| **US-15** | Produire un résumé quotidien des tâches et simuler son envoi au service de rapports (clé masquée) | v1.2.0 | Élevée | 3 SP | Validé | [PR #69](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pull/69) |
 
 ---
 
 ### Structure du projet
 
 ```text
-Mini_Projet_1-INF1763---01-Groupe--2/
-├── .mvn/                         # Configuration du Maven Wrapper
+TaskFlow-INF1763---01-Groupe--2/
+├── .github/
+│   └── workflows/
+│       └── ci.yml                          # Pipeline CI/CD GitHub Actions (jobs build et publier)
+├── .mvn/                                   # Configuration du Maven Wrapper
 ├── data/
-│   ├── taches.csv                # Fichier CSV contenant les tâches persistées (RFC 4180)
-│   └── fichier_invalide.csv      # Jeu de test pour la détection d'erreurs (US-11)
+│   ├── taches.csv                          # Fichier CSV contenant les tâches persistées (RFC 4180)
+│   └── fichier_invalide.csv                # Jeu de test pour la détection d'erreurs (US-11)
 ├── docs/
-│   ├── build.md                  # Architecture Maven, dépendances, Fat-JAR et pont Log4j
-│   ├── organisation.md           # Rôles de l'équipe et méthodologie Git
-│   ├── refactoring.md            # Documentation des refactorings R1 à R6
-│   └── verification.md           # Protocoles de tests et vérifications v1.0.0 / v1.1.0
+│   ├── Documentation_TaskFlow.docx         # Documentation générale complète v1.2.0 (Word illustré)
+│   ├── build.md                            # Architecture Maven, dépendances, Fat-JAR et pont Log4j
+│   ├── docker.md                           # Guide détaillé Docker et Docker Compose
+│   ├── organisation.md                     # Rôles de l'équipe et méthodologie Git
+│   ├── refactoring.md                      # Documentation des refactorings R1 à R6
+│   └── verification.md                     # Protocoles de tests et vérifications v1.0.0 / v1.1.0
 ├── src/
-│   └── main/
-│       ├── java/ca/inf1763/taskflow/
-│       │   ├── ExporteurExcel.java         # Exportation Excel .xlsx via Apache POI (US-13/14)
-│       │   ├── FichierCorrompuException.java
-│       │   ├── GestionnaireFichier.java    # Lecture et écriture fichier CSV
-│       │   ├── GestionnaireTaches.java     # Collection métier des tâches en mémoire
-│       │   ├── Main.java                   # Point d'entrée et boucle de menu
-│       │   ├── SaisieUtilisateur.java      # Interactions et validations console
-│       │   ├── Tache.java                  # Entité métier Tâche
-│       │   ├── TaskCsvSerializer.java      # Sérialisation/désérialisation CSV (RFC 4180)
-│       │   └── VueConsole.java             # Affichage console dédié (menus, tableaux, messages)
-│       └── resources/
-│           └── logback.xml                 # Configuration Logback (fichier logs/taskflow.log)
-├── verification/                 # Scénarios de non-régression et scripts de test
-├── mvnw / mvnw.cmd               # Maven Wrapper (aucune installation globale de Maven requise)
-├── pom.xml                       # Descripteur Maven (dépendances et Fat-JAR Shade)
-└── README.md                     # Documentation générale du projet
+│   ├── main/
+│   │   ├── java/ca/inf1763/taskflow/
+│   │   │   ├── ConfigurationTaskFlow.java  # Configuration multi-environnements et gestion des secrets
+│   │   │   ├── ExporteurExcel.java         # Exportation Excel .xlsx via Apache POI (US-13/14)
+│   │   │   ├── FichierCorrompuException.java
+│   │   │   ├── GestionnaireFichier.java    # Lecture et écriture fichier CSV
+│   │   │   ├── GestionnaireTaches.java     # Collection métier des tâches en mémoire
+│   │   │   ├── Main.java                   # Point d'entrée, configuration et boucle de menu
+│   │   │   ├── SaisieUtilisateur.java      # Interactions et validations console
+│   │   │   ├── ServiceRapports.java        # Résumé quotidien et envoi simulé avec clé masquée (US-15)
+│   │   │   ├── Tache.java                  # Entité métier Tâche (priorité, statut, retard)
+│   │   │   ├── TaskCsvSerializer.java      # Sérialisation/désérialisation CSV (RFC 4180)
+│   │   │   └── VueConsole.java             # Affichage console dédié (menus, tableaux, messages)
+│   │   └── resources/
+│   │       ├── application.properties      # Configuration de base commune
+│   │       ├── application-dev.properties  # Surcharges environnement dev
+│   │       ├── application-test.properties # Surcharges environnement test
+│   │       ├── application-prod.properties # Surcharges environnement prod
+│   │       └── logback.xml                 # Configuration Logback (fichier logs/taskflow.log)
+│   └── test/
+│       └── java/ca/inf1763/taskflow/       # 9 classes de tests JUnit 5 (63 tests unitaires)
+├── verification/                           # Scénarios de non-régression (.in/.out) et scripts
+├── .dockerignore                           # Exclusions de build Docker (sans .env ni .git)
+├── .env.example                            # Modèle versionné des variables d'environnement (sans secret)
+├── compose.yaml                            # Orchestration Docker Compose (service interactif + volume)
+├── Dockerfile                              # Image runtime JRE 17 copiant target/taskflow-1.2.0.jar
+├── Dockerfile.cd                           # Image runtime CD utilisée par GitHub Actions (GHCR)
+├── mvnw / mvnw.cmd                         # Maven Wrapper (aucune installation globale de Maven requise)
+├── pom.xml                                 # Descripteur Maven (JUnit 5, JaCoCo, Shade, POI, Logback)
+└── README.md                               # Documentation générale du projet
 ```
 
 ---
@@ -121,6 +144,7 @@ Le rapport de couverture HTML est généré dans `target/site/jacoco/index.html`
 #### Exécution avec Docker Compose
 ```bash
 cp .env.example .env
+./mvnw -B clean package
 docker compose run --rm taskflow
 ```
 
@@ -159,7 +183,7 @@ Total     : 9
 -------------------------------------------------
 Choisissez une option (0-9) :
 ```
-> **Note sur l'export Excel :** pour préserver une sortie console strictement identique aux références `v1.0.0` (non-régression du Volet A), la commande d'export Excel s'active en saisissant `10` ou `e` (ou `E`) à l'invite du menu.
+> **Note sur les options `10` / `e` (export Excel) et `11` / `r` (rapport US-15) :** pour préserver une sortie console strictement identique aux 6 scénarios de référence `v1.0.0` (non-régression vérifiée automatiquement dans le pipeline CI via `diff`), ces deux commandes ne modifient pas le texte affiché du menu `0-9`. Elles s'activent directement à l'invite du menu en saisissant `10` ou `e` (export Excel `.xlsx`) et `11` ou `r` (résumé quotidien et envoi simulé au service de rapports).
 
 #### Exemple d'affichage tabulaire (Option 4)
 ```text
@@ -188,7 +212,7 @@ Tous les chemins utilisés par TaskFlow sont **relatifs au répertoire courant d
 1. **Fichier de données (`data/taches.csv`) :**
    * Format CSV conforme à la RFC 4180, encodé en UTF-8 : `id,titre,priorite,echeance,statut`.
    * *id* : entier positif unique ; *titre* : texte échappé si nécessaire ; *priorite* : `BASSE`, `NORMALE` ou `ELEVEE` ; *echeance* : `AAAA-MM-JJ` ou vide ; *statut* : `A_FAIRE`, `EN_COURS` ou `TERMINEE`.
-   * Les fichiers générés par la version `1.0.0` sont rechargés sans perte par la version `1.1.0`. Si le répertoire `data/` n'existe pas encore lors de la sauvegarde, il est créé automatiquement.
+   * Les fichiers générés par les versions `1.0.0` et `1.1.0` sont rechargés sans perte par la version `1.2.0`. Si le répertoire `data/` n'existe pas encore lors de la sauvegarde, il est créé automatiquement.
 2. **Journal applicatif (`logs/taskflow.log`) :**
    * Configuré via `src/main/resources/logback.xml` (SLF4J + Logback), encodé en UTF-8.
    * Format d'une entrée : `AAAA-MM-JJ HH:mm:ss NIVEAU classe - message` (niveaux `INFO`, `WARN`, `ERROR`).
@@ -201,14 +225,17 @@ Tous les chemins utilisés par TaskFlow sont **relatifs au répertoire courant d
 
 ---
 
-### Release v1.1.0, limites et anomalies connues
+### Versions, livrables et limites connues (v1.2.0)
 
-* **Release GitHub :** [TaskFlow v1.1.0](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/releases/tag/v1.1.0) (inclut le Fat-JAR autonome `taskflow-1.1.0.jar` exécutable sur tout poste disposant uniquement de Java 17+).
+* **Version actuelle (`v1.2.0` — Mini-Projet 3) :**
+  * **Étiquette Git :** [`v1.2.0`](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/releases/tag/v1.2.0) (Fat-JAR `target/taskflow-1.2.0.jar` construit via `./mvnw -B clean verify`).
+  * **Image Docker publique (GHCR) :** [`ghcr.io/fadelilyas01/taskflow:1.2.0`](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/pkgs/container/taskflow) (avec version précédente `1.2.0-SNAPSHOT` disponible pour le retour arrière).
+  * **Release précédente (`v1.1.0` — Mini-Projet 2) :** [TaskFlow v1.1.0](https://github.com/fadelilyas01/TaskFlow-INF1763---01-Groupe--2/releases/tag/v1.1.0).
 * **Limites connues :**
-  * Les chemins (`data/taches.csv`, `logs/taskflow.log`, `data/taches.xlsx`) dépendent du répertoire de travail courant : lancer `java -jar` depuis un autre dossier lit et écrit les fichiers relativement à ce dossier.
-  * L'option d'export Excel (`10` ou `e`) n'est pas affichée dans le texte du menu afin de garantir une compatibilité exacte (diff vide) avec les sorties de référence de la version `v1.0.0`.
+  * Les chemins par défaut (`data/taches.csv`, `logs/taskflow.log`, `data/taches.xlsx`) sont relatifs au répertoire courant, mais les emplacements des données et des exports sont configurables sans recompiler via `TASKFLOW_DONNEES` et `TASKFLOW_EXPORTS`.
+  * Les options d'export Excel (`10` ou `e`) et d'envoi simulé de rapport (`11` ou `r`) ne sont pas affichées dans le texte du menu `0-9` afin de garantir une compatibilité exacte (`diff` vide) avec les 6 scénarios de référence `v1.0.0` exécutés par le pipeline CI.
   * L'application fonctionne en mode mono-utilisateur en console (pas d'accès concurrent simultané sur le même fichier CSV).
-* **Anomalies connues :** aucune anomalie bloquante connue sur la version `1.1.0`.
+* **Anomalies connues :** aucune anomalie bloquante connue sur la version `1.2.0`.
 
 ---
 
